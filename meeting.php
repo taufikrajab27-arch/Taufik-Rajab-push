@@ -130,17 +130,16 @@ $escape = static fn (string $value): string => htmlspecialchars(
           <span class="meeting-video-name">Kamu · <?= $escape((string) $meeting["display_name"]) ?></span>
           <img class="meeting-video-mic" data-local-mic-state src="mic-off.png" alt="" aria-label="Mikrofon dibisukan">
         </article>
-        <div class="meeting-video-empty" data-empty-participants>
-          <span aria-hidden="true">◉</span>
-          <strong>Menunggu peserta bergabung</strong>
-          <small>Bagikan kode meeting agar temanmu dapat masuk.</small>
-        </div>
+        <canvas class="meeting-whiteboard" data-whiteboard aria-label="Papan gambar bersama"></canvas>
       </div>
       <p class="meeting-room-feedback" data-room-feedback role="status">Periksa kamera, mikrofon, dan speaker sebelum berbagi dengan peserta meeting.</p>
       <div class="meeting-control-bar">
         <button type="button" class="meeting-start-media" data-start-media>Mulai perangkat</button>
         <button type="button" data-toggle-mic disabled aria-pressed="true"><img data-mic-icon src="mic-off.png" alt=""><span>Aktifkan mic</span></button>
         <button type="button" data-toggle-camera disabled aria-pressed="false"><img data-camera-icon src="camera-off.png" alt=""><span>Nyalakan kamera</span></button>
+        <button type="button" data-toggle-screen-share disabled aria-pressed="false"><span aria-hidden="true">▣</span><span>Bagikan layar</span></button>
+        <button type="button" data-toggle-drawing disabled aria-pressed="false"><span aria-hidden="true">✎</span><span>Mulai menggambar</span></button>
+        <button type="button" data-clear-drawing disabled><span aria-hidden="true">⌫</span><span>Hapus gambar</span></button>
         <label class="meeting-noise-mode" aria-label="Mode pengurangan suara bising">
           <span>Noise</span>
           <select data-noise-mode disabled>
@@ -185,6 +184,6 @@ $escape = static fn (string $value): string => htmlspecialchars(
   </main>
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js" defer></script>
   <script src="deepfilter-ai.js?v=1" defer></script>
-  <script src="meeting.js?v=8" defer></script>
+  <script src="meeting.js?v=10" defer></script>
 </body>
 </html>

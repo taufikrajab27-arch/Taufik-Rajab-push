@@ -13,10 +13,14 @@ if (room) {
   const startButton = document.querySelector("[data-start-media]");
   const micButton = document.querySelector("[data-toggle-mic]");
   const cameraButton = document.querySelector("[data-toggle-camera]");
+  const screenShareButton = document.querySelector("[data-toggle-screen-share]");
+  const drawingButton = document.querySelector("[data-toggle-drawing]");
+  const clearDrawingButton = document.querySelector("[data-clear-drawing]");
+  const whiteboard = document.querySelector("[data-whiteboard]");
+  const whiteboardContext = whiteboard.getContext("2d");
   const noiseModeSelect = document.querySelector("[data-noise-mode]");
   const participantList = document.querySelector("[data-participant-list]");
   const participantCount = document.querySelector("[data-participant-count]");
-  const emptyParticipants = document.querySelector("[data-empty-participants]");
   const peerConnections = new Map();
   const participantItems = new Map();
   const mediaSettings = (() => {
@@ -41,6 +45,11 @@ if (room) {
   let aiProcessorNode = null;
   let aiOutputStream = null;
   let rawLocalStream = null;
+  let screenStream = null;
+  let drawingEnabled = false;
+  let activeStrokeId = null;
+  let drawingStrokes = [];
+  const strokesById = new Map();
   let hasEnded = false;
 
   async function applySpeaker(element) {
@@ -87,10 +96,14 @@ if (room) {
   function setMediaControlsEnabled(enabled) {
     micButton.disabled = !enabled;
     cameraButton.disabled = !enabled;
+    screenShareButton.disabled = !enabled;
+    drawingButton.disabled = !enabled;
+    clearDrawingButton.disabled = !enabled;
     noiseModeSelect.disabled = !enabled;
   }
 
   function updateMediaButtons() {
+    screenShareButton.disabled = !localStream;
     micButton.setAttribute("aria-pressed", String(!micMuted));
     micButton.querySelector("[data-mic-icon]").src = micMuted ? "mic-off.png" : "mic-on.png";
     micButton.querySelector("span").textContent = micMuted ? "Aktifkan mic" : "Bisukan mic";
@@ -101,7 +114,216 @@ if (room) {
     localMicState.src = micMuted ? "mic-off.png" : "mic-on.png";
     localMicState.hidden = false;
     localMicState.setAttribute("aria-label", micMuted ? "Mikrofon dibisukan" : "Mikrofon aktif");
+    screenShareButton.setAttribute("aria-pressed", String(Boolean(screenStream)));
+    screenShareButton.querySelector("span:last-child").textContent = screenStream
+      ? "Berhenti berbagi"
+      : "Bagikan layar";
+    drawingButton.setAttribute("aria-pressed", String(drawingEnabled));
+    drawingButton.querySelector("span:last-child").textContent = drawingEnabled
+      ? "Selesai menggambar"
+      : "Mulai menggambar";
+    videoGrid.classList.toggle("is-drawing", drawingEnabled);
   }
+
+  function outgoingTrack(kind) {
+    if (kind === "video") {
+      return screenStream?.getVideoTracks()[0] ?? localStream?.getVideoTracks()[0] ?? null;
+    }
+    return localStream?.getAudioTracks()[0] ?? null;
+  }
+
+  async function syncPeerTracks(peer) {
+    for (const kind of ["audio", "video"]) {
+      const track = outgoingTrack(kind);
+      let sender = peer.senders.get(kind)
+        ?? peer.connection.getSenders().find((item) => item.track?.kind === kind);
+
+      if (!sender && track) {
+        sender = peer.connection.addTrack(track, peer.localOutgoingStream);
+      }
+      if (sender) {
+        peer.senders.set(kind, sender);
+        if (sender.track !== track) {
+          await sender.replaceTrack(track);
+        }
+      }
+    }
+  }
+
+  function sendPeerMessage(peer, message) {
+    const channel = peer.dataChannel;
+    if (channel?.readyState === "open" && channel.bufferedAmount < 128000) {
+      try {
+        channel.send(JSON.stringify(message));
+      } catch (error) {
+        showFeedback(`Data meeting ke ${peer.name} gagal dikirim: ${error.message}`, "error");
+      }
+    }
+  }
+
+  function broadcastPeerMessage(message) {
+    for (const peer of peerConnections.values()) {
+      sendPeerMessage(peer, message);
+    }
+  }
+
+  function drawSegment(stroke, from, to) {
+    const width = whiteboard.clientWidth;
+    const height = whiteboard.clientHeight;
+    if (!width || !height) return;
+    whiteboardContext.beginPath();
+    whiteboardContext.strokeStyle = stroke.color;
+    whiteboardContext.lineWidth = 4;
+    whiteboardContext.lineCap = "round";
+    whiteboardContext.lineJoin = "round";
+    whiteboardContext.moveTo(from.x * width, from.y * height);
+    whiteboardContext.lineTo(to.x * width, to.y * height);
+    whiteboardContext.stroke();
+  }
+
+  function redrawWhiteboard() {
+    whiteboardContext.clearRect(0, 0, whiteboard.clientWidth, whiteboard.clientHeight);
+    for (const stroke of drawingStrokes) {
+      for (let index = 1; index < stroke.points.length; index += 1) {
+        drawSegment(stroke, stroke.points[index - 1], stroke.points[index]);
+      }
+      if (stroke.points.length === 1) {
+        drawSegment(stroke, stroke.points[0], stroke.points[0]);
+      }
+    }
+  }
+
+  function resizeWhiteboard() {
+    const { width, height } = whiteboard.getBoundingClientRect();
+    const pixelRatio = window.devicePixelRatio || 1;
+    whiteboard.width = Math.max(1, Math.round(width * pixelRatio));
+    whiteboard.height = Math.max(1, Math.round(height * pixelRatio));
+    whiteboardContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    redrawWhiteboard();
+  }
+
+  function normalizedPoint(point) {
+    if (
+      !point
+      || typeof point.x !== "number"
+      || typeof point.y !== "number"
+      || !Number.isFinite(point.x)
+      || !Number.isFinite(point.y)
+    ) {
+      return null;
+    }
+    return {
+      x: Math.min(1, Math.max(0, point.x)),
+      y: Math.min(1, Math.max(0, point.y)),
+    };
+  }
+
+  function applyDrawingMessage(message) {
+    if (message.type === "clear") {
+      drawingStrokes = [];
+      strokesById.clear();
+      redrawWhiteboard();
+      return;
+    }
+
+    if (message.type === "draw-start") {
+      const point = normalizedPoint(message.point);
+      if (typeof message.id !== "string" || !point) return;
+      if (drawingStrokes.length >= 1000) {
+        const oldestStroke = drawingStrokes.shift();
+        strokesById.delete(oldestStroke.id);
+        redrawWhiteboard();
+      }
+      const stroke = { id: message.id, color: "#ffec70", points: [point] };
+      drawingStrokes.push(stroke);
+      strokesById.set(stroke.id, stroke);
+      drawSegment(stroke, point, point);
+      return;
+    }
+
+    if (message.type === "draw-point") {
+      const point = normalizedPoint(message.point);
+      const stroke = typeof message.id === "string" ? strokesById.get(message.id) : null;
+      if (!stroke || !point || stroke.points.length >= 2000) return;
+      const previous = stroke.points[stroke.points.length - 1];
+      stroke.points.push(point);
+      drawSegment(stroke, previous, point);
+      return;
+    }
+
+    if (message.type === "draw-end" && typeof message.id === "string") {
+      strokesById.delete(message.id);
+      return;
+    }
+
+    if (message.type === "screen-share") {
+      const peer = peerConnections.get(String(message.senderId));
+      peer?.tile.classList.toggle("is-screen-share", message.active === true);
+    }
+  }
+
+  function configureDataChannel(peer, channel) {
+    if (channel.label !== "meeting-whiteboard") {
+      channel.close();
+      return;
+    }
+    peer.dataChannel = channel;
+    channel.addEventListener("open", () => {
+      sendPeerMessage(peer, { type: "screen-share", active: Boolean(screenStream), senderId: userId });
+    });
+    channel.addEventListener("message", (event) => {
+      if (typeof event.data !== "string" || event.data.length > 2048) return;
+      try {
+        const message = JSON.parse(event.data);
+        if (message.type === "screen-share") {
+          peer.tile.classList.toggle("is-screen-share", message.active === true);
+        } else {
+          applyDrawingMessage(message);
+        }
+      } catch {
+        showFeedback("Data papan gambar dari peserta tidak dapat dibaca.", "error");
+      }
+    });
+  }
+
+  function whiteboardPoint(event) {
+    const bounds = whiteboard.getBoundingClientRect();
+    return {
+      x: Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width)),
+      y: Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height)),
+    };
+  }
+
+  whiteboard.addEventListener("pointerdown", (event) => {
+    if (!drawingEnabled || event.button !== 0) return;
+    const point = whiteboardPoint(event);
+    const strokeId = `${userId}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    activeStrokeId = strokeId;
+    applyDrawingMessage({ type: "draw-start", id: strokeId, point });
+    broadcastPeerMessage({ type: "draw-start", id: strokeId, point });
+    whiteboard.setPointerCapture(event.pointerId);
+  });
+
+  whiteboard.addEventListener("pointermove", (event) => {
+    if (!activeStrokeId) return;
+    const point = whiteboardPoint(event);
+    const message = { type: "draw-point", id: activeStrokeId, point };
+    applyDrawingMessage(message);
+    broadcastPeerMessage(message);
+  });
+
+  function finishDrawingStroke() {
+    if (!activeStrokeId) return;
+    const message = { type: "draw-end", id: activeStrokeId };
+    applyDrawingMessage(message);
+    broadcastPeerMessage(message);
+    activeStrokeId = null;
+  }
+
+  whiteboard.addEventListener("pointerup", finishDrawingStroke);
+  whiteboard.addEventListener("pointercancel", finishDrawingStroke);
+  window.addEventListener("resize", resizeWhiteboard);
+  resizeWhiteboard();
 
   function waitForIceGathering(connection) {
     if (connection.iceGatheringState === "complete") {
@@ -191,7 +413,7 @@ if (room) {
     nameLabel.className = "meeting-video-name";
     nameLabel.textContent = participant.name;
     tile.append(video, placeholder, nameLabel);
-    videoGrid.insertBefore(tile, emptyParticipants);
+    videoGrid.insertBefore(tile, whiteboard);
 
     const peer = {
       connection,
@@ -199,18 +421,20 @@ if (room) {
       video,
       name: participant.name,
       offerSent: false,
+      dataChannel: null,
+      senders: new Map(),
+      localOutgoingStream: new MediaStream(),
     };
     peerConnections.set(userKey, peer);
-
-    if (localStream) {
-      localStream.getTracks().forEach((track) => connection.addTrack(track, localStream));
-    }
 
     connection.addEventListener("track", (event) => {
       if (event.streams[0]) {
         video.srcObject = event.streams[0];
         placeholder.hidden = true;
       }
+    });
+    connection.addEventListener("datachannel", (event) => {
+      configureDataChannel(peer, event.channel);
     });
     connection.addEventListener("connectionstatechange", () => {
       if (connection.connectionState === "failed") {
@@ -237,6 +461,10 @@ if (room) {
     }
     peer.offerSent = true;
     try {
+      if (!peer.dataChannel) {
+        configureDataChannel(peer, peer.connection.createDataChannel("meeting-whiteboard"));
+      }
+      await syncPeerTracks(peer);
       const offer = await peer.connection.createOffer();
       await peer.connection.setLocalDescription(offer);
       await waitForIceGathering(peer.connection);
@@ -280,6 +508,9 @@ if (room) {
         activeParticipants.add(key);
         participantElement(participant);
         const peer = createPeer(participant);
+        if (localStream) {
+          await syncPeerTracks(peer);
+        }
         if (localStream && userId < participant.user_id) {
           await initiateOffer(participant);
         }
@@ -295,7 +526,7 @@ if (room) {
           removeParticipant(userKey);
         }
       }
-      emptyParticipants.hidden = activeParticipants.size > 0;
+      videoGrid.classList.toggle("is-solo", activeParticipants.size === 0);
       participantCount.textContent = String(activeParticipants.size + 1);
 
       const signalsToHandle = pendingSignals.concat(state.signals);
@@ -433,9 +664,7 @@ if (room) {
       }
       localVideo.srcObject = localStream;
       localPlaceholder.hidden = cameraEnabled;
-      for (const peer of peerConnections.values()) {
-        localStream.getTracks().forEach((track) => peer.connection.addTrack(track, localStream));
-      }
+      await Promise.all([...peerConnections.values()].map(syncPeerTracks));
       setMediaControlsEnabled(true);
       startButton.textContent = "Perangkat aktif";
       startButton.classList.add("is-started");
@@ -470,8 +699,105 @@ if (room) {
     localStream.getVideoTracks().forEach((track) => {
       track.enabled = cameraEnabled;
     });
-    localPlaceholder.hidden = cameraEnabled;
+    localPlaceholder.hidden = Boolean(screenStream) || cameraEnabled;
     updateMediaButtons();
+  });
+
+  async function stopScreenShare(stream = screenStream) {
+    if (!stream || screenStream !== stream) return;
+    screenStream = null;
+    stream.getTracks().forEach((track) => track.stop());
+    localVideo.srcObject = localStream;
+    localPlaceholder.hidden = cameraEnabled;
+    localVideo.closest(".meeting-video-tile").classList.remove("is-screen-share");
+    updateMediaButtons();
+    broadcastPeerMessage({ type: "screen-share", active: false, senderId: userId });
+    await Promise.all([...peerConnections.values()].map(syncPeerTracks));
+    showFeedback("Berbagi layar dihentikan.");
+  }
+
+  screenShareButton.addEventListener("click", async () => {
+    if (screenStream) {
+      try {
+        await stopScreenShare();
+      } catch (error) {
+        showFeedback(`Tidak dapat menghentikan berbagi layar: ${error.message}`, "error");
+      }
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      showFeedback("Browser ini belum mendukung berbagi layar. Coba browser versi terbaru.", "error");
+      return;
+    }
+
+    screenShareButton.disabled = true;
+    let requestedStream = null;
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: { ideal: 15, max: 30 } },
+        audio: false,
+      });
+      requestedStream = stream;
+      if (!stream.getVideoTracks().length) {
+        stream.getTracks().forEach((track) => track.stop());
+        throw new Error("Sumber layar tidak menyediakan video.");
+      }
+      screenStream = stream;
+      stream.getVideoTracks()[0].addEventListener("ended", () => {
+        void stopScreenShare(stream).catch((error) => {
+          showFeedback(`Berbagi layar terhenti: ${error.message}`, "error");
+        });
+      }, { once: true });
+      localVideo.srcObject = stream;
+      localPlaceholder.hidden = true;
+      localVideo.closest(".meeting-video-tile").classList.add("is-screen-share");
+      await Promise.all([...peerConnections.values()].map(syncPeerTracks));
+      broadcastPeerMessage({ type: "screen-share", active: true, senderId: userId });
+      updateMediaButtons();
+      showFeedback("Layar sedang dibagikan kepada peserta meeting.");
+    } catch (error) {
+      let cleanupError = null;
+      if (screenStream === requestedStream) {
+        screenStream = null;
+        localVideo.srcObject = localStream;
+        localPlaceholder.hidden = cameraEnabled;
+        localVideo.closest(".meeting-video-tile").classList.remove("is-screen-share");
+        updateMediaButtons();
+        try {
+          await Promise.all([...peerConnections.values()].map(syncPeerTracks));
+        } catch (restoreError) {
+          cleanupError = restoreError;
+        }
+      }
+      if (requestedStream) {
+        requestedStream.getTracks().forEach((track) => track.stop());
+      }
+      screenShareButton.disabled = false;
+      const reason = error.name === "NotAllowedError"
+        ? "Izin berbagi layar dibatalkan atau ditolak."
+        : `Tidak dapat membagikan layar: ${error.message}`;
+      showFeedback(
+        cleanupError
+          ? `${reason} Kamera peserta belum pulih: ${cleanupError.message}`
+          : reason,
+        "error"
+      );
+    }
+  });
+
+  drawingButton.addEventListener("click", () => {
+    drawingEnabled = !drawingEnabled;
+    updateMediaButtons();
+    showFeedback(drawingEnabled
+      ? "Mode menggambar aktif. Coretkan pointer pada area video untuk berbagi gambar."
+      : "Mode menggambar dinonaktifkan.");
+  });
+
+  clearDrawingButton.addEventListener("click", () => {
+    applyDrawingMessage({ type: "clear" });
+    broadcastPeerMessage({ type: "clear" });
+    showFeedback("Gambar papan meeting dihapus untuk semua peserta.");
   });
 
   noiseModeSelect.addEventListener("change", async () => {
@@ -487,9 +813,7 @@ if (room) {
         if (aiOutputStream) {
           localStream = aiOutputStream;
           aiNoiseProcessor.setEnabled(true);
-          for (const peer of peerConnections.values()) {
-            localStream.getTracks().forEach((track) => peer.connection.addTrack(track, localStream));
-          }
+          await Promise.all([...peerConnections.values()].map(syncPeerTracks));
         }
       } else {
         aiNoiseProcessor?.setEnabled(false);
@@ -503,6 +827,7 @@ if (room) {
           });
         }
       }
+      await Promise.all([...peerConnections.values()].map(syncPeerTracks));
       noiseMode = nextMode;
       noiseReduction = nextMode === "normal";
       aiNoiseEnabled = nextMode === "ai";
@@ -541,6 +866,9 @@ if (room) {
     try {
       await sendRequest({ action: "leave", end_meeting: isHost });
       hasEnded = true;
+      await stopScreenShare().catch((error) => {
+        showFeedback(`Berbagi layar terhenti dengan kendala: ${error.message}`, "error");
+      });
       localStream?.getTracks().forEach((track) => track.stop());
       peerConnections.forEach((peer) => peer.connection.close());
       window.location.assign("dashboard.php?page=meetings");
