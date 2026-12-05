@@ -5030,6 +5030,63 @@ a {
   touch-action: none;
 }
 
+.meeting-drawing-cursors {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.meeting-drawing-cursor {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(57, 153, 255, 0.78);
+  box-shadow: 0 0 0 2px #2879cf, 0 2px 8px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%);
+}
+
+.meeting-drawing-cursor::before,
+.meeting-drawing-cursor::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  background: #fff;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.meeting-drawing-cursor::before {
+  width: 30px;
+  height: 2px;
+}
+
+.meeting-drawing-cursor::after {
+  width: 2px;
+  height: 30px;
+}
+
+.meeting-drawing-cursor-label {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 10px;
+  max-width: 180px;
+  overflow: hidden;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #2879cf;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .meeting-video-grid.is-drawing .meeting-whiteboard {
   cursor: crosshair;
   pointer-events: auto;

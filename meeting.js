@@ -18,6 +18,15 @@ if (room) {
   const clearDrawingButton = document.querySelector("[data-clear-drawing]");
   const whiteboard = document.querySelector("[data-whiteboard]");
   const whiteboardContext = whiteboard.getContext("2d");
+  const drawingCursors = document.querySelector("[data-drawing-cursors]");
+  const localDrawingCursor = document.createElement("span");
+  localDrawingCursor.className = "meeting-drawing-cursor is-local";
+  const localDrawingCursorLabel = document.createElement("span");
+  localDrawingCursorLabel.className = "meeting-drawing-cursor-label";
+  localDrawingCursorLabel.textContent = "Kamu";
+  localDrawingCursor.append(localDrawingCursorLabel);
+  localDrawingCursor.hidden = true;
+  drawingCursors.append(localDrawingCursor);
   const noiseModeSelect = document.querySelector("[data-noise-mode]");
   const participantList = document.querySelector("[data-participant-list]");
   const participantCount = document.querySelector("[data-participant-count]");
@@ -48,8 +57,10 @@ if (room) {
   let screenStream = null;
   let drawingEnabled = false;
   let activeStrokeId = null;
+  let lastCursorSentAt = 0;
   let drawingStrokes = [];
   const strokesById = new Map();
+  const remoteCursors = new Map();
   let hasEnded = false;
 
   async function applySpeaker(element) {
@@ -167,6 +178,40 @@ if (room) {
     }
   }
 
+  function setRemoteCursor(peer, point, active) {
+    let cursor = remoteCursors.get(peer);
+    if (!active || !point) {
+      cursor?.remove();
+      remoteCursors.delete(peer);
+      return;
+    }
+
+    if (!cursor) {
+      cursor = document.createElement("span");
+      cursor.className = "meeting-drawing-cursor";
+      const label = document.createElement("span");
+      label.className = "meeting-drawing-cursor-label";
+      label.textContent = peer.name;
+      cursor.append(label);
+      drawingCursors.append(cursor);
+      remoteCursors.set(peer, cursor);
+    }
+    cursor.style.left = `${point.x * 100}%`;
+    cursor.style.top = `${point.y * 100}%`;
+  }
+
+  function setLocalCursor(point, active) {
+    localDrawingCursor.hidden = !active || !point || !drawingEnabled;
+    if (point) {
+      localDrawingCursor.style.left = `${point.x * 100}%`;
+      localDrawingCursor.style.top = `${point.y * 100}%`;
+    }
+  }
+
+  function sendCursorPosition(point, active = true) {
+    broadcastPeerMessage({ type: "draw-cursor", point, active });
+  }
+
   function drawSegment(stroke, from, to) {
     const width = whiteboard.clientWidth;
     const height = whiteboard.clientHeight;
@@ -271,12 +316,17 @@ if (room) {
     channel.addEventListener("open", () => {
       sendPeerMessage(peer, { type: "screen-share", active: Boolean(screenStream), senderId: userId });
     });
+    channel.addEventListener("close", () => {
+      setRemoteCursor(peer, null, false);
+    });
     channel.addEventListener("message", (event) => {
       if (typeof event.data !== "string" || event.data.length > 2048) return;
       try {
         const message = JSON.parse(event.data);
         if (message.type === "screen-share") {
           peer.tile.classList.toggle("is-screen-share", message.active === true);
+        } else if (message.type === "draw-cursor") {
+          setRemoteCursor(peer, normalizedPoint(message.point), message.active === true);
         } else {
           applyDrawingMessage(message);
         }
@@ -297,6 +347,8 @@ if (room) {
   whiteboard.addEventListener("pointerdown", (event) => {
     if (!drawingEnabled || event.button !== 0) return;
     const point = whiteboardPoint(event);
+    sendCursorPosition(point);
+    setLocalCursor(point, true);
     const strokeId = `${userId}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     activeStrokeId = strokeId;
     applyDrawingMessage({ type: "draw-start", id: strokeId, point });
@@ -305,23 +357,40 @@ if (room) {
   });
 
   whiteboard.addEventListener("pointermove", (event) => {
-    if (!activeStrokeId) return;
+    if (!drawingEnabled) return;
     const point = whiteboardPoint(event);
-    const message = { type: "draw-point", id: activeStrokeId, point };
-    applyDrawingMessage(message);
-    broadcastPeerMessage(message);
+    setLocalCursor(point, true);
+    const now = performance.now();
+    if (now - lastCursorSentAt >= 40) {
+      sendCursorPosition(point);
+      lastCursorSentAt = now;
+    }
+    if (activeStrokeId) {
+      const message = { type: "draw-point", id: activeStrokeId, point };
+      applyDrawingMessage(message);
+      broadcastPeerMessage(message);
+    }
   });
 
   function finishDrawingStroke() {
-    if (!activeStrokeId) return;
-    const message = { type: "draw-end", id: activeStrokeId };
-    applyDrawingMessage(message);
-    broadcastPeerMessage(message);
+    if (activeStrokeId) {
+      const message = { type: "draw-end", id: activeStrokeId };
+      applyDrawingMessage(message);
+      broadcastPeerMessage(message);
+    }
     activeStrokeId = null;
+    setLocalCursor(null, false);
+    sendCursorPosition(null, false);
   }
 
   whiteboard.addEventListener("pointerup", finishDrawingStroke);
   whiteboard.addEventListener("pointercancel", finishDrawingStroke);
+  whiteboard.addEventListener("pointerleave", () => {
+    if (!activeStrokeId) {
+      setLocalCursor(null, false);
+      sendCursorPosition(null, false);
+    }
+  });
   window.addEventListener("resize", resizeWhiteboard);
   resizeWhiteboard();
 
@@ -377,6 +446,7 @@ if (room) {
     }
     const peer = peerConnections.get(userKey);
     if (peer) {
+      setRemoteCursor(peer, null, false);
       peer.connection.close();
       peer.tile?.remove();
       peerConnections.delete(userKey);
@@ -788,6 +858,10 @@ if (room) {
 
   drawingButton.addEventListener("click", () => {
     drawingEnabled = !drawingEnabled;
+    if (!drawingEnabled) {
+      setLocalCursor(null, false);
+      sendCursorPosition(null, false);
+    }
     updateMediaButtons();
     showFeedback(drawingEnabled
       ? "Mode menggambar aktif. Coretkan pointer pada area video untuk berbagi gambar."

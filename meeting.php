@@ -131,6 +131,7 @@ $escape = static fn (string $value): string => htmlspecialchars(
           <img class="meeting-video-mic" data-local-mic-state src="mic-off.png" alt="" aria-label="Mikrofon dibisukan">
         </article>
         <canvas class="meeting-whiteboard" data-whiteboard aria-label="Papan gambar bersama"></canvas>
+        <div class="meeting-drawing-cursors" data-drawing-cursors aria-hidden="true"></div>
       </div>
       <p class="meeting-room-feedback" data-room-feedback role="status">Periksa kamera, mikrofon, dan speaker sebelum berbagi dengan peserta meeting.</p>
       <div class="meeting-control-bar">
@@ -184,6 +185,6 @@ $escape = static fn (string $value): string => htmlspecialchars(
   </main>
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js" defer></script>
   <script src="deepfilter-ai.js?v=1" defer></script>
-  <script src="meeting.js?v=10" defer></script>
+  <script src="meeting.js?v=13" defer></script>
 </body>
 </html>
