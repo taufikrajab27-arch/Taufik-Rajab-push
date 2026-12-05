@@ -342,7 +342,7 @@ try {
     account_actions:
     if ($action === "complete_profile") {
         try {
-            $conn->query("ALTER TABLE mahasiswa ADD COLUMN IF NOT EXISTS semester_started_at DATE DEFAULT NULL");
+            $conn->query("ALTER TABLE mahasiswa ADD COLUMN semester_started_at DATE DEFAULT NULL");
         } catch (mysqli_sql_exception) {}
         $nim = trim((string) ($request["nim"] ?? ""));
         $studyProgram = trim((string) ($request["study_program"] ?? ""));
@@ -505,10 +505,10 @@ try {
 
     if ($action === "profile") {
         try {
-            $conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name VARCHAR(100) DEFAULT NULL");
+            $conn->query("ALTER TABLE users ADD COLUMN display_name VARCHAR(100) DEFAULT NULL");
         } catch (mysqli_sql_exception) {}
         try {
-            $conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path VARCHAR(255) DEFAULT NULL");
+            $conn->query("ALTER TABLE users ADD COLUMN avatar_path VARCHAR(255) DEFAULT NULL");
         } catch (mysqli_sql_exception) {}
 
         $displayName = trim((string) ($request["display_name"] ?? ""));
@@ -532,7 +532,7 @@ try {
             $profileNim = (string) ($profileNimRow["nim"] ?? "");
             if ($profileNim !== "") {
                 try {
-                    $conn->query("ALTER TABLE mahasiswa ADD COLUMN IF NOT EXISTS semester_started_at DATE DEFAULT NULL");
+                    $conn->query("ALTER TABLE mahasiswa ADD COLUMN semester_started_at DATE DEFAULT NULL");
                 } catch (mysqli_sql_exception) {}
                 $semesterStatement = $conn->prepare(
                     "UPDATE mahasiswa SET semester = ?, semester_started_at = ? WHERE nim = ?"

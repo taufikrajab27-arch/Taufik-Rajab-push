@@ -17,19 +17,19 @@ $userId = (int) $_SESSION["user_id"];
 $userEmail = (string) $_SESSION["user_email"];
 $error = "";
 
-$trySemesterColumn = $conn->query(
-    "ALTER TABLE mahasiswa ADD COLUMN IF NOT EXISTS semester_started_at DATE DEFAULT NULL"
-);
+try {
+    $conn->query("ALTER TABLE mahasiswa ADD COLUMN semester_started_at DATE DEFAULT NULL");
+} catch (mysqli_sql_exception) {}
 
 try {
-    $conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name VARCHAR(100) DEFAULT NULL");
+    $conn->query("ALTER TABLE users ADD COLUMN display_name VARCHAR(100) DEFAULT NULL");
 } catch (mysqli_sql_exception $exception) {
     try {
         $conn->query("ALTER TABLE users ADD COLUMN display_name VARCHAR(100) DEFAULT NULL");
     } catch (mysqli_sql_exception) {}
 }
 try {
-    $conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path VARCHAR(255) DEFAULT NULL");
+    $conn->query("ALTER TABLE users ADD COLUMN avatar_path VARCHAR(255) DEFAULT NULL");
 } catch (mysqli_sql_exception $exception) {
     try {
         $conn->query("ALTER TABLE users ADD COLUMN avatar_path VARCHAR(255) DEFAULT NULL");
