@@ -273,7 +273,7 @@ function oauthCompleteLogin(string $provider, array $identity): never
             "SELECT u.id, u.email, u.nim
              FROM oauth_accounts oa
              INNER JOIN users u ON u.id = oa.user_id
-             WHERE oa.provider = ? AND oa.provider_user_id = ?
+             WHERE oa.provider = ? AND oa.provider_user_id = ? AND u.is_guest = 0
              LIMIT 1
              FOR UPDATE"
         );
@@ -294,7 +294,8 @@ function oauthCompleteLogin(string $provider, array $identity): never
                 oauthShowMessage("Penyedia login tidak memberikan email terverifikasi yang valid. Gunakan login email atau hubungi administrator.");
             }
             $userStatement = $conn->prepare(
-                "SELECT id, email, nim FROM users WHERE LOWER(email) = ? LIMIT 1 FOR UPDATE"
+                "SELECT id, email, nim FROM users
+                 WHERE LOWER(email) = ? AND is_guest = 0 LIMIT 1 FOR UPDATE"
             );
             $userStatement->bind_param("s", $email);
             $userStatement->execute();
@@ -326,10 +327,40 @@ function oauthCompleteLogin(string $provider, array $identity): never
         oauthShowMessage("Akun tidak dapat disambungkan sekarang. Coba lagi atau gunakan login email.");
     }
 
+    $securityStatement = $conn->prepare(
+        "SELECT totp_enabled FROM users WHERE id = ? AND is_guest = 0 LIMIT 1"
+    );
+    $securityStatement->bind_param("i", $userId);
+    $securityStatement->execute();
+    $securityStatement->bind_result($totpEnabled);
+    $securityStatement->fetch();
+    $securityStatement->close();
+
+    if ((int) $totpEnabled === 1) {
+        session_regenerate_id(true);
+        unset(
+            $_SESSION["user_id"],
+            $_SESSION["user_email"],
+            $_SESSION["user_nim"],
+            $_SESSION["is_guest"],
+            $_SESSION["guest_room_code"]
+        );
+        $_SESSION["pending_totp_login"] = [
+            "user_id" => (int) $userId,
+            "expires_at" => time() + 300,
+        ];
+        $_SESSION["totp_login_attempts"] = 0;
+        $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+        header("Location: login.php?step=authenticator", true, 303);
+        exit;
+    }
+
     session_regenerate_id(true);
+    unset($_SESSION["is_guest"], $_SESSION["guest_room_code"]);
     $_SESSION["user_id"] = (int) $userId;
     $_SESSION["user_email"] = (string) $userEmail;
     $_SESSION["user_nim"] = $userNim;
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
     header("Location: dashboard.php", true, 303);
     exit;
 }

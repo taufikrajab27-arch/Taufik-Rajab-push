@@ -5,6 +5,8 @@ if (room) {
   const roomCode = room.dataset.roomCode;
   const userId = Number(room.dataset.userId);
   const isHost = room.dataset.isHost === "1";
+  const isGuest = room.dataset.isGuest === "1";
+  const guestLinkToken = room.dataset.guestToken ?? "";
   const videoGrid = document.querySelector("#meeting-video-grid");
   const localVideo = document.querySelector("[data-local-video]");
   const localPlaceholder = document.querySelector("[data-local-placeholder]");
@@ -30,6 +32,9 @@ if (room) {
   const noiseModeSelect = document.querySelector("[data-noise-mode]");
   const participantList = document.querySelector("[data-participant-list]");
   const participantCount = document.querySelector("[data-participant-count]");
+  const guestLobby = document.querySelector("[data-guest-lobby]");
+  const guestLobbyList = document.querySelector("[data-guest-lobby-list]");
+  const guestLobbyEmpty = document.querySelector("[data-guest-lobby-empty]");
   const peerConnections = new Map();
   const participantItems = new Map();
   const mediaSettings = (() => {
@@ -590,6 +595,9 @@ if (room) {
     syncing = true;
     try {
       const state = await sendRequest({ action: "sync", after_id: lastSignalId });
+      if (isHost && guestLobby) {
+        await refreshGuestLobby();
+      }
       const activeParticipants = new Set();
       for (const participant of state.participants) {
         const key = String(participant.user_id);
@@ -599,6 +607,7 @@ if (room) {
         if (localStream) {
           await syncPeerTracks(peer);
         }
+
         if (localStream && userId < participant.user_id) {
           await initiateOffer(participant);
         }
@@ -635,11 +644,53 @@ if (room) {
     } catch (error) {
       showFeedback(error.message, "error");
       if (hasEnded) {
-        window.setTimeout(() => window.location.assign("dashboard.php?page=meetings"), 1800);
+        window.setTimeout(() => window.location.assign(
+          isGuest ? "guest-meeting.php?ended=1" : "dashboard.php?page=meetings"
+        ), 1800);
       }
     } finally {
       syncing = false;
     }
+  }
+
+  async function refreshGuestLobby() {
+    const state = await sendRequest({ action: "guest_lobby" });
+    guestLobbyList.replaceChildren();
+    for (const guest of state.pending_guests) {
+      const row = document.createElement("div");
+      row.className = "meeting-guest-request";
+      const name = document.createElement("span");
+      name.textContent = guest.name;
+      const approve = document.createElement("button");
+      approve.type = "button";
+      approve.textContent = "Izinkan";
+      approve.addEventListener("click", async () => {
+        approve.disabled = true;
+        try {
+          await sendRequest({ action: "guest_admit", guest_id: guest.user_id, decision: "approve" });
+          await refreshGuestLobby();
+        } catch (error) {
+          approve.disabled = false;
+          showFeedback(error.message, "error");
+        }
+      });
+      const deny = document.createElement("button");
+      deny.type = "button";
+      deny.textContent = "Tolak";
+      deny.addEventListener("click", async () => {
+        deny.disabled = true;
+        try {
+          await sendRequest({ action: "guest_admit", guest_id: guest.user_id, decision: "deny" });
+          await refreshGuestLobby();
+        } catch (error) {
+          deny.disabled = false;
+          showFeedback(error.message, "error");
+        }
+      });
+      row.append(name, approve, deny);
+      guestLobbyList.append(row);
+    }
+    guestLobbyEmpty.hidden = state.pending_guests.length > 0;
   }
 
   async function enableAINoise() {
@@ -949,6 +1000,19 @@ if (room) {
         showFeedback(`Kode meeting: ${roomCode}. Salin kode secara manual.`, "error");
       }
     });
+
+  });
+
+  document.querySelectorAll("[data-copy-guest-link]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const inviteUrl = new URL(`guest-meeting.php?token=${encodeURIComponent(guestLinkToken)}`, window.location.href).href;
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+        button.textContent = "Tautan tersalin";
+      } catch (error) {
+        showFeedback(`Tautan undangan tidak dapat disalin: ${error.message}`, "error");
+      }
+    });
   });
 
   document.querySelector("[data-leave-meeting]").addEventListener("click", async () => {
@@ -963,7 +1027,7 @@ if (room) {
       });
       localStream?.getTracks().forEach((track) => track.stop());
       peerConnections.forEach((peer) => peer.connection.close());
-      window.location.assign("dashboard.php?page=meetings");
+      window.location.assign(isGuest ? "guest-meeting.php?left=1" : "dashboard.php?page=meetings");
     } catch (error) {
       showFeedback(error.message, "error");
     }

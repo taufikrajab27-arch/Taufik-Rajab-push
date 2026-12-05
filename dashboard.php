@@ -7,6 +7,15 @@ if (!isset($_SESSION["user_id"], $_SESSION["user_email"])) {
     header("Location: masuk.html", true, 303);
     exit;
 }
+if (!empty($_SESSION["is_guest"])) {
+    $guestRoomCode = (string) ($_SESSION["guest_room_code"] ?? "");
+    if (preg_match('/^[A-F0-9]{10}$/', $guestRoomCode) === 1) {
+        header("Location: meeting.php?code=" . rawurlencode($guestRoomCode), true, 303);
+    } else {
+        http_response_code(403);
+        exit("Akun tamu hanya dapat digunakan untuk meeting yang sedang diikuti.");
+    }
+}
 if (!isset($_SESSION["csrf_token"])) {
     $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 }
@@ -376,6 +385,11 @@ $renderMeetingHistory = static function (array $meetingRows): string {
           <input type="hidden" name="action" value="create">
           <label for="meeting-title">Nama meeting <span>(opsional)</span></label>
           <input id="meeting-title" name="title" type="text" maxlength="120" placeholder="Contoh: Diskusi kelompok">
+          <label for="meeting-admission">Tamu dari link</label>
+          <select id="meeting-admission" name="guest_admission_mode">
+            <option value="direct">Langsung masuk</option>
+            <option value="approval">Minta persetujuan host</option>
+          </select>
           <button class="meeting-action-button" type="submit">Buat ruang meeting <span aria-hidden="true">→</span></button>
           <p class="meeting-form-feedback" data-meeting-feedback role="status" hidden></p>
         </form>
@@ -415,6 +429,11 @@ $renderMeetingHistory = static function (array $meetingRows): string {
           <input type="hidden" name="action" value="create">
           <label for="meeting-title-page">Nama meeting <span>(opsional)</span></label>
           <input id="meeting-title-page" name="title" type="text" maxlength="120" placeholder="Contoh: Diskusi kelompok">
+          <label for="meeting-admission-page">Tamu dari link</label>
+          <select id="meeting-admission-page" name="guest_admission_mode">
+            <option value="direct">Langsung masuk</option>
+            <option value="approval">Minta persetujuan host</option>
+          </select>
           <button class="meeting-action-button" type="submit">Buat ruang meeting <span aria-hidden="true">→</span></button>
           <p class="meeting-form-feedback" data-meeting-feedback role="status" hidden></p>
         </form>
@@ -470,6 +489,7 @@ $renderMeetingHistory = static function (array $meetingRows): string {
           <strong><?= htmlspecialchars($displayName, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></strong>
           <span><?= htmlspecialchars((string) ($profile["email"] ?? $userEmail), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></span>
         </div>
+        <a class="header-link security-back-link" href="account-security.php">Keamanan akun · Google Authenticator</a>
         <?php if ($profileIsComplete): ?>
           <div class="profile-complete-badge" role="status">
             <span aria-hidden="true">✓</span>

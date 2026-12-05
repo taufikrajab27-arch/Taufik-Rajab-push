@@ -10,6 +10,11 @@ if (!isset($_SESSION["user_id"], $_SESSION["user_email"])) {
 
 $roomCode = strtoupper(trim((string) ($_GET["code"] ?? "")));
 if (preg_match('/^[A-F0-9]{10}$/', $roomCode) !== 1) {
+    if (!empty($_SESSION["is_guest"])) {
+        unset($_SESSION["user_id"], $_SESSION["user_email"], $_SESSION["is_guest"], $_SESSION["guest_room_code"]);
+        header("Location: guest-meeting.php?ended=1", true, 303);
+        exit;
+    }
     header("Location: dashboard.php?page=meetings", true, 303);
     exit;
 }
@@ -35,6 +40,11 @@ $found = $statement->fetch();
 $statement->close();
 
 if (!$found || $meetingStatus !== "active") {
+    if (!empty($_SESSION["is_guest"])) {
+        unset($_SESSION["user_id"], $_SESSION["user_email"], $_SESSION["is_guest"], $_SESSION["guest_room_code"]);
+        header("Location: guest-meeting.php?ended=1", true, 303);
+        exit;
+    }
     header("Location: dashboard.php?page=meetings", true, 303);
     exit;
 }

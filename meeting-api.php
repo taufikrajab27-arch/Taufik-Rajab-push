@@ -13,9 +13,6 @@ function meetingApiRespond(array $payload, int $statusCode = 200): void
     exit;
 }
 
-if (!isset($_SESSION["user_id"], $_SESSION["user_email"])) {
-    meetingApiRespond(["error" => "Sesi login berakhir. Silakan masuk kembali."], 401);
-}
 if (($_SERVER["REQUEST_METHOD"] ?? "GET") !== "POST") {
     header("Allow: POST");
     meetingApiRespond(["error" => "Metode permintaan tidak didukung."], 405);
@@ -45,11 +42,171 @@ if ($isJsonRequest) {
 }
 
 $action = (string) ($request["action"] ?? "");
-$userId = (int) $_SESSION["user_id"];
+if (
+    !isset($_SESSION["user_id"], $_SESSION["user_email"])
+    && !in_array($action, ["guest_join", "guest_status"], true)
+) {
+    meetingApiRespond(["error" => "Sesi login berakhir. Silakan masuk kembali."], 401);
+}
+if ($action === "guest_status" && empty($_SESSION["is_guest"])) {
+    meetingApiRespond(["error" => "Sesi tamu tidak valid."], 401);
+}
+$userId = (int) ($_SESSION["user_id"] ?? 0);
+if (
+    !empty($_SESSION["is_guest"])
+    && !in_array($action, ["sync", "signal", "leave", "guest_status", "guest_cancel"], true)
+) {
+    meetingApiRespond(["error" => "Akun tamu hanya dapat menggunakan fitur meeting."], 403);
+}
 require __DIR__ . "/koneksi/koneksi.php";
 
 $transactionStarted = false;
 try {
+    if ($action === "guest_join") {
+        if (isset($_SESSION["user_id"])) {
+            meetingApiRespond(["error" => "Keluar dari akun terlebih dahulu untuk bergabung sebagai tamu."], 409);
+        }
+        $guestName = trim((string) ($request["display_name"] ?? ""));
+        $guestToken = strtolower(trim((string) ($request["token"] ?? "")));
+        if (
+            mb_strlen($guestName) < 2
+            || mb_strlen($guestName) > 60
+            || preg_match('/[\p{C}]/u', $guestName) === 1
+            || preg_match('/^[a-f0-9]{64}$/', $guestToken) !== 1
+        ) {
+            meetingApiRespond(["error" => "Nama tampilan atau tautan undangan tidak valid."], 422);
+        }
+
+        $conn->query(
+            "DELETE FROM users
+             WHERE is_guest = 1 AND id IN (
+               SELECT gj.user_id
+               FROM meeting_guest_joins gj
+               INNER JOIN meetings m ON m.id = gj.meeting_id
+               WHERE (gj.status = 'pending'
+                      AND gj.created_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 DAY))
+                  OR m.status <> 'active'
+             )"
+        );
+        $conn->query(
+            "DELETE FROM users
+             WHERE is_guest = 1 AND id IN (
+               SELECT p.user_id FROM meeting_participants p
+               WHERE p.last_seen_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 DAY)
+             )"
+        );
+        $meetingStatement = $conn->prepare(
+            "SELECT id, room_code, guest_admission_mode
+             FROM meetings WHERE guest_link_token = ? AND status = 'active' LIMIT 1"
+        );
+        $meetingStatement->bind_param("s", $guestToken);
+        $meetingStatement->execute();
+        $meetingStatement->bind_result($meetingId, $roomCode, $admissionMode);
+        $found = $meetingStatement->fetch();
+        $meetingStatement->close();
+        if (!$found) {
+            meetingApiRespond(["error" => "Tautan meeting tidak ditemukan atau meeting sudah berakhir."], 404);
+        }
+
+        $guestEmail = "guest-" . bin2hex(random_bytes(16)) . "@guest.invalid";
+        $guestPassword = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
+        $conn->begin_transaction();
+        $transactionStarted = true;
+        $guestStatement = $conn->prepare(
+            "INSERT INTO users (email, display_name, password_hash, is_guest)
+             VALUES (?, ?, ?, 1)"
+        );
+        $guestStatement->bind_param("sss", $guestEmail, $guestName, $guestPassword);
+        $guestStatement->execute();
+        $guestId = (int) $conn->insert_id;
+        $guestStatement->close();
+
+        $joinStatus = $admissionMode === "approval" ? "pending" : "approved";
+        $joinStatement = $conn->prepare(
+            "INSERT INTO meeting_guest_joins (meeting_id, user_id, status) VALUES (?, ?, ?)"
+        );
+        $joinStatement->bind_param("iis", $meetingId, $guestId, $joinStatus);
+        $joinStatement->execute();
+        $joinStatement->close();
+
+        if ($joinStatus === "approved") {
+            $participantStatement = $conn->prepare(
+                "INSERT INTO meeting_participants (meeting_id, user_id) VALUES (?, ?)"
+            );
+            $participantStatement->bind_param("ii", $meetingId, $guestId);
+            $participantStatement->execute();
+            $participantStatement->close();
+        }
+        $conn->commit();
+        $transactionStarted = false;
+
+        session_regenerate_id(true);
+        $_SESSION["user_id"] = $guestId;
+        $_SESSION["user_email"] = $guestEmail;
+        $_SESSION["is_guest"] = true;
+        $_SESSION["guest_room_code"] = (string) $roomCode;
+        $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+        meetingApiRespond([
+            "ok" => true,
+            "status" => $joinStatus,
+            "csrf_token" => (string) $_SESSION["csrf_token"],
+            "redirect" => $joinStatus === "approved"
+                ? "meeting-setup.php?code=" . rawurlencode((string) $roomCode)
+                : null,
+        ], 201);
+    }
+
+    if ($action === "guest_status") {
+        $guestId = (int) $_SESSION["user_id"];
+        $guestRoomCode = (string) ($_SESSION["guest_room_code"] ?? "");
+        $statusStatement = $conn->prepare(
+            "SELECT gj.status, m.status
+             FROM meeting_guest_joins gj
+             INNER JOIN meetings m ON m.id = gj.meeting_id
+             WHERE gj.user_id = ? AND m.room_code = ? LIMIT 1"
+        );
+        $statusStatement->bind_param("is", $guestId, $guestRoomCode);
+        $statusStatement->execute();
+        $statusStatement->bind_result($guestJoinStatus, $currentMeetingStatus);
+        $found = $statusStatement->fetch();
+        $statusStatement->close();
+        if (!$found || $currentMeetingStatus !== "active") {
+            unset($_SESSION["user_id"], $_SESSION["user_email"], $_SESSION["is_guest"], $_SESSION["guest_room_code"]);
+            meetingApiRespond(["ok" => true, "status" => "denied"]);
+        }
+        if ($guestJoinStatus === "approved") {
+            meetingApiRespond([
+                "ok" => true,
+                "status" => "approved",
+                "redirect" => "meeting-setup.php?code=" . rawurlencode($guestRoomCode),
+            ]);
+        }
+        meetingApiRespond(["ok" => true, "status" => $guestJoinStatus]);
+    }
+
+    if ($action === "guest_cancel") {
+        if (empty($_SESSION["is_guest"])) {
+            meetingApiRespond(["error" => "Sesi tamu tidak valid."], 401);
+        }
+        $guestId = (int) $_SESSION["user_id"];
+        $deleteGuest = $conn->prepare(
+            "DELETE FROM users
+             WHERE id = ? AND is_guest = 1
+               AND id IN (SELECT user_id FROM meeting_guest_joins WHERE status = 'pending')"
+        );
+        $deleteGuest->bind_param("i", $guestId);
+        $deleteGuest->execute();
+        $wasCancelled = $deleteGuest->affected_rows === 1;
+        $deleteGuest->close();
+        if (!$wasCancelled) {
+            meetingApiRespond(["error" => "Permintaan sudah diproses dan tidak dapat dibatalkan."], 409);
+        }
+        unset($_SESSION["user_id"], $_SESSION["user_email"], $_SESSION["is_guest"], $_SESSION["guest_room_code"]);
+        session_regenerate_id(true);
+        $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+        meetingApiRespond(["ok" => true, "csrf_token" => (string) $_SESSION["csrf_token"]]);
+    }
+
     if (in_array(
         $action,
         ["complete_profile", "delete_avatar", "profile_avatar", "profile", "settings"],
@@ -60,20 +217,27 @@ try {
 
     if ($action === "create") {
         $title = trim((string) ($request["title"] ?? ""));
+        $guestAdmissionMode = (string) ($request["guest_admission_mode"] ?? "direct");
         if (mb_strlen($title) > 120) {
             meetingApiRespond(["error" => "Nama meeting maksimal 120 karakter."], 422);
+        }
+        if (!in_array($guestAdmissionMode, ["direct", "approval"], true)) {
+            meetingApiRespond(["error" => "Mode penerimaan tamu tidak valid."], 422);
         }
         if ($title === "") {
             $title = "Meeting baru";
         }
 
         $roomCode = strtoupper(bin2hex(random_bytes(5)));
+        $guestLinkToken = bin2hex(random_bytes(32));
         $conn->begin_transaction();
         $transactionStarted = true;
         $meetingStatement = $conn->prepare(
-            "INSERT INTO meetings (room_code, host_user_id, title) VALUES (?, ?, ?)"
+            "INSERT INTO meetings
+                (room_code, host_user_id, title, guest_link_token, guest_admission_mode)
+             VALUES (?, ?, ?, ?, ?)"
         );
-        $meetingStatement->bind_param("sis", $roomCode, $userId, $title);
+        $meetingStatement->bind_param("sisss", $roomCode, $userId, $title, $guestLinkToken, $guestAdmissionMode);
         $meetingStatement->execute();
         $meetingId = (int) $conn->insert_id;
         $meetingStatement->close();
@@ -90,6 +254,7 @@ try {
         meetingApiRespond([
             "ok" => true,
             "room_code" => $roomCode,
+            "guest_link" => "guest-meeting.php?token=" . rawurlencode($guestLinkToken),
             "redirect" => "meeting-setup.php?code=" . rawurlencode($roomCode),
         ], $isJsonRequest ? 201 : 303);
     }
@@ -165,7 +330,89 @@ try {
     $meetingId = (int) $meetingId;
     $hostUserId = (int) $hostUserId;
 
+    if ($meetingStatus !== "active" && in_array($action, ["guest_lobby", "guest_admit"], true)) {
+        meetingApiRespond(["error" => "Meeting ini sudah berakhir.", "ended" => true], 410);
+    }
+
+    if ($action === "guest_lobby") {
+        if ($hostUserId !== $userId) {
+            meetingApiRespond(["error" => "Hanya host yang dapat melihat daftar permintaan."], 403);
+        }
+        $lobbyStatement = $conn->prepare(
+            "SELECT u.id, u.display_name
+             FROM meeting_guest_joins gj
+             INNER JOIN users u ON u.id = gj.user_id
+             WHERE gj.meeting_id = ? AND gj.status = 'pending' AND u.is_guest = 1
+             ORDER BY gj.created_at ASC"
+        );
+        $lobbyStatement->bind_param("i", $meetingId);
+        $lobbyStatement->execute();
+        $lobbyResult = $lobbyStatement->get_result();
+        $pendingGuests = [];
+        while ($guest = $lobbyResult->fetch_assoc()) {
+            $pendingGuests[] = [
+                "user_id" => (int) $guest["id"],
+                "name" => (string) $guest["display_name"],
+            ];
+        }
+        $lobbyStatement->close();
+        meetingApiRespond(["ok" => true, "pending_guests" => $pendingGuests]);
+    }
+
+    if ($action === "guest_admit") {
+        if ($hostUserId !== $userId) {
+            meetingApiRespond(["error" => "Hanya host yang dapat mengelola permintaan."], 403);
+        }
+        $guestId = (int) ($request["guest_id"] ?? 0);
+        $decision = (string) ($request["decision"] ?? "");
+        if ($guestId < 1 || !in_array($decision, ["approve", "deny"], true)) {
+            meetingApiRespond(["error" => "Permintaan tamu tidak valid."], 422);
+        }
+        $conn->begin_transaction();
+        $transactionStarted = true;
+        if ($decision === "approve") {
+            $approveStatement = $conn->prepare(
+                "UPDATE meeting_guest_joins gj
+                 INNER JOIN users u ON u.id = gj.user_id
+                 SET gj.status = 'approved'
+                 WHERE gj.meeting_id = ? AND gj.user_id = ? AND gj.status = 'pending' AND u.is_guest = 1"
+            );
+            $approveStatement->bind_param("ii", $meetingId, $guestId);
+            $approveStatement->execute();
+            $wasApproved = $approveStatement->affected_rows === 1;
+            $approveStatement->close();
+            if ($wasApproved) {
+                $participantStatement = $conn->prepare(
+                    "INSERT INTO meeting_participants (meeting_id, user_id) VALUES (?, ?)"
+                );
+                $participantStatement->bind_param("ii", $meetingId, $guestId);
+                $participantStatement->execute();
+                $participantStatement->close();
+            }
+        } else {
+            $denyStatement = $conn->prepare(
+                "DELETE FROM users
+                 WHERE id = ? AND is_guest = 1
+                   AND id IN (
+                     SELECT user_id FROM meeting_guest_joins
+                     WHERE meeting_id = ? AND status = 'pending'
+                   )"
+            );
+            $denyStatement->bind_param("ii", $guestId, $meetingId);
+            $denyStatement->execute();
+            $wasApproved = $denyStatement->affected_rows === 1;
+            $denyStatement->close();
+        }
+        $conn->commit();
+        $transactionStarted = false;
+        if (!$wasApproved) {
+            meetingApiRespond(["error" => "Permintaan tamu sudah diproses atau tidak ditemukan."], 404);
+        }
+        meetingApiRespond(["ok" => true]);
+    }
+
     if ($action === "leave") {
+        $wasGuest = !empty($_SESSION["is_guest"]);
         $membershipStatement = $conn->prepare(
             "UPDATE meeting_participants SET left_at = CURRENT_TIMESTAMP
              WHERE meeting_id = ? AND user_id = ? AND left_at IS NULL"
@@ -191,14 +438,33 @@ try {
             $participantsStatement->bind_param("i", $meetingId);
             $participantsStatement->execute();
             $participantsStatement->close();
+            $guestCleanupStatement = $conn->prepare(
+                "DELETE FROM users
+                 WHERE is_guest = 1 AND id IN (
+                   SELECT user_id FROM meeting_guest_joins WHERE meeting_id = ?
+                 )"
+            );
+            $guestCleanupStatement->bind_param("i", $meetingId);
+            $guestCleanupStatement->execute();
+            $guestCleanupStatement->close();
             $conn->commit();
             $transactionStarted = false;
         } else {
             $membershipStatement->bind_param("ii", $meetingId, $userId);
             $membershipStatement->execute();
             $membershipStatement->close();
+            if ($wasGuest) {
+                $deleteGuest = $conn->prepare("DELETE FROM users WHERE id = ? AND is_guest = 1");
+                $deleteGuest->bind_param("i", $userId);
+                $deleteGuest->execute();
+                $deleteGuest->close();
+                unset($_SESSION["user_id"], $_SESSION["user_email"], $_SESSION["is_guest"], $_SESSION["guest_room_code"]);
+            }
         }
-        meetingApiRespond(["ok" => true, "redirect" => "dashboard.php"]);
+        meetingApiRespond([
+            "ok" => true,
+            "redirect" => $wasGuest ? "guest-meeting.php?left=1" : "dashboard.php",
+        ]);
     }
 
     if ($meetingStatus !== "active") {

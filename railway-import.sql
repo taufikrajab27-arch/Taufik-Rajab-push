@@ -76,6 +76,8 @@ CREATE TABLE `meetings` (
   `host_user_id` bigint(20) UNSIGNED NOT NULL,
   `title` varchar(120) NOT NULL,
   `status` enum('active','ended') NOT NULL DEFAULT 'active',
+  `guest_link_token` char(64) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
+  `guest_admission_mode` enum('direct','approval') NOT NULL DEFAULT 'direct',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `ended_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -108,6 +110,21 @@ CREATE TABLE `meeting_participants` (
   `joined_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `last_seen_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `left_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `meeting_guest_joins`
+--
+
+CREATE TABLE `meeting_guest_joins` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `meeting_id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `status` enum('pending','approved','denied') NOT NULL DEFAULT 'pending',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -177,6 +194,10 @@ CREATE TABLE `users` (
   `village_code` varchar(16) DEFAULT NULL,
   `village_name` varchar(100) DEFAULT NULL,
   `password_hash` varchar(255) NOT NULL,
+  `is_guest` tinyint(1) NOT NULL DEFAULT 0,
+  `totp_secret_ciphertext` varchar(255) DEFAULT NULL,
+  `totp_enabled` tinyint(1) NOT NULL DEFAULT 0,
+  `totp_last_counter` bigint(20) UNSIGNED DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `display_name` varchar(100) DEFAULT NULL,
   `avatar_path` varchar(255) DEFAULT NULL
@@ -273,7 +294,16 @@ ALTER TABLE `mahasiswa`
 ALTER TABLE `meetings`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `meetings_room_code_unique` (`room_code`),
+  ADD UNIQUE KEY `meetings_guest_link_token_unique` (`guest_link_token`),
   ADD KEY `meetings_host_created_index` (`host_user_id`,`created_at`);
+
+--
+-- Indexes for table `meeting_guest_joins`
+--
+ALTER TABLE `meeting_guest_joins`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `meeting_guest_join_unique` (`meeting_id`,`user_id`),
+  ADD KEY `meeting_guest_join_lobby_index` (`meeting_id`,`status`,`created_at`);
 
 --
 -- Indexes for table `meeting_participants`
@@ -292,6 +322,12 @@ ALTER TABLE `meeting_signals`
   ADD KEY `meeting_signal_created_index` (`created_at`),
   ADD KEY `meeting_signals_sender_fk` (`sender_user_id`),
   ADD KEY `meeting_signals_recipient_fk` (`recipient_user_id`);
+
+--
+-- AUTO_INCREMENT for table `meeting_guest_joins`
+--
+ALTER TABLE `meeting_guest_joins`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- Indexes for table `oauth_accounts`
@@ -400,6 +436,13 @@ ALTER TABLE `meetings`
 ALTER TABLE `meeting_participants`
   ADD CONSTRAINT `meeting_participants_meeting_fk` FOREIGN KEY (`meeting_id`) REFERENCES `meetings` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `meeting_participants_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `meeting_guest_joins`
+--
+ALTER TABLE `meeting_guest_joins`
+  ADD CONSTRAINT `meeting_guest_join_meeting_fk` FOREIGN KEY (`meeting_id`) REFERENCES `meetings` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `meeting_guest_join_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `meeting_signals`

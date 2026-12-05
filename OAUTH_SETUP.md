@@ -39,3 +39,5 @@ Google membutuhkan OAuth client type **Web application**, layar persetujuan OAut
 ## Diagnostik
 
 Jika konfigurasi belum diatur, `oauth.php` menampilkan pesan bahwa login Google belum dikonfigurasi. Uji tombol Google dan pastikan callback URL di Google Cloud sama persis dengan `GOOGLE_REDIRECT_URI`.
+
+Untuk konfigurasi Google Authenticator dan tautan meeting tamu, lihat [SECURITY-GUEST-MEET-SETUP.md](./SECURITY-GUEST-MEET-SETUP.md).

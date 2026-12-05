@@ -29,12 +29,18 @@ document.querySelectorAll("[data-create-meeting]").forEach((form) => {
     event.preventDefault();
     const button = form.querySelector('button[type="submit"]');
     const feedback = form.querySelector("[data-meeting-feedback]");
-    const title = new FormData(form).get("title")?.toString().trim() ?? "";
+    const formData = new FormData(form);
+    const title = formData.get("title")?.toString().trim() ?? "";
+    const guestAdmissionMode = formData.get("guest_admission_mode")?.toString() ?? "direct";
 
     button.disabled = true;
     feedback.hidden = true;
     try {
-      const result = await submitMeetingRequest({ action: "create", title });
+      const result = await submitMeetingRequest({
+        action: "create",
+        title,
+        guest_admission_mode: guestAdmissionMode,
+      });
       window.location.assign(result.redirect);
     } catch (error) {
       feedback.textContent = error.message;

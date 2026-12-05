@@ -6476,6 +6476,211 @@ html[data-theme="dark"] .meeting-room-body .meeting-participants-panel {
   color: #e8f0f8;
 }
 
+.meeting-guest-lobby {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #e0e8ef;
+  border-radius: 9px;
+  background: #f7f9fb;
+}
+
+.meeting-guest-lobby h3,
+.meeting-guest-lobby p {
+  margin: 0;
+}
+
+.meeting-guest-lobby h3 {
+  color: #344a5f;
+  font-size: 11px;
+}
+
+.meeting-guest-lobby p {
+  color: #718499;
+  font-size: 9px;
+}
+
+.meeting-guest-request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 5px;
+  padding-top: 7px;
+  border-top: 1px solid #e0e8ef;
+  color: #344a5f;
+  font-size: 9px;
+}
+
+.meeting-guest-request span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meeting-guest-request button,
+.guest-meeting-card button,
+.guest-meeting-card .meeting-action-button {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid #d1dce6;
+  border-radius: 6px;
+  background: #fff;
+  color: #315777;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.meeting-guest-request button:first-of-type {
+  border-color: #b6dfcb;
+  background: #e8f6ef;
+  color: #236548;
+}
+
+.guest-meeting-body {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background: #f2f6fa;
+}
+
+.guest-meeting-card {
+  width: min(100%, 430px);
+  padding: 32px;
+  border: 1px solid #e0e7ee;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgba(29, 49, 69, 0.1);
+}
+
+.guest-meeting-card h1 {
+  margin: 8px 0;
+  color: #263f56;
+  font-size: 24px;
+}
+
+.guest-meeting-intro,
+.guest-meeting-feedback {
+  color: #64788b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.guest-meeting-card form {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.guest-meeting-card label {
+  color: #344a5f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.guest-meeting-card input {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d1dce6;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.guest-meeting-card .meeting-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  background: #315f8a;
+  color: #fff;
+  text-decoration: none;
+}
+
+.guest-meeting-cancel {
+  margin-top: 12px;
+}
+
+html[data-theme="dark"] .meeting-guest-lobby,
+html[data-theme="dark"] .guest-meeting-card {
+  border-color: rgba(198, 220, 244, 0.18);
+  background: #182534;
+}
+
+html[data-theme="dark"] .meeting-guest-lobby h3,
+html[data-theme="dark"] .meeting-guest-request,
+html[data-theme="dark"] .guest-meeting-card h1,
+html[data-theme="dark"] .guest-meeting-card label {
+  color: #e8f0f8;
+}
+
+html[data-theme="dark"] .meeting-guest-request button,
+html[data-theme="dark"] .guest-meeting-card button,
+html[data-theme="dark"] .guest-meeting-card input {
+  border-color: rgba(198, 220, 244, 0.18);
+  background: #101b27;
+  color: #e8f0f8;
+}
+
+.account-security-card {
+  max-width: 520px;
+}
+
+.security-status,
+.security-warning,
+.security-secret-label,
+.security-provisioning-uri {
+  color: #64788b;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.security-secret {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid #d1dce6;
+  border-radius: 7px;
+  background: #f7f9fb;
+  color: #263f56;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.security-provisioning-uri code {
+  overflow-wrap: anywhere;
+}
+
+.security-warning {
+  padding: 10px;
+  border-left: 3px solid #d99536;
+  background: #fff8e9;
+}
+
+.security-back-link {
+  display: inline-block;
+  margin-top: 18px;
+}
+
+html[data-theme="dark"] .security-status,
+html[data-theme="dark"] .security-warning,
+html[data-theme="dark"] .security-secret-label,
+html[data-theme="dark"] .security-provisioning-uri {
+  color: #a9b8c8;
+}
+
+html[data-theme="dark"] .security-secret {
+  border-color: rgba(198, 220, 244, 0.18);
+  background: #101b27;
+  color: #e8f0f8;
+}
+
+html[data-theme="dark"] .security-warning {
+  background: rgba(217, 149, 54, 0.12);
+}
+
 @media (max-width: 680px) {
   .theme-toggle {
     min-height: 36px;
