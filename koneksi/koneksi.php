@@ -54,4 +54,18 @@ if ($railwayHost !== "") {
 
 $conn = new mysqli($host, $username, $password, $database, $port);
 $conn->set_charset("utf8mb4");
+
+// First run on Railway: import the schema and data if the database is empty.
+$importPath = dirname(__DIR__) . "/railway-import.sql";
+if ($railwayHost !== "" && is_file($importPath)) {
+	$hasUsers = $conn->query("SHOW TABLES LIKE 'users'")->num_rows > 0;
+	if (!$hasUsers) {
+		$conn->multi_query((string) file_get_contents($importPath));
+		do {
+			if ($result = $conn->store_result()) {
+				$result->free();
+			}
+		} while ($conn->more_results() && $conn->next_result());
+	}
+}
 ?>
