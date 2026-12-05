@@ -185,6 +185,6 @@ $escape = static fn (string $value): string => htmlspecialchars(
   </main>
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js" defer></script>
   <script src="deepfilter-ai.js?v=1" defer></script>
-  <script src="meeting.js?v=13" defer></script>
+  <script src="meeting.js?v=14" defer></script>
 </body>
 </html>

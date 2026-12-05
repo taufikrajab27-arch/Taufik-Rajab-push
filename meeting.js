@@ -162,8 +162,11 @@ if (room) {
   }
 
   function sendPeerMessage(peer, message) {
-    const channel = peer.dataChannel;
-    if (channel?.readyState === "open" && channel.bufferedAmount < 128000) {
+    const channel = message.type === "draw-cursor"
+      ? peer.cursorChannel
+      : peer.dataChannel;
+    const bufferLimit = message.type === "draw-cursor" ? 4096 : 128000;
+    if (channel?.readyState === "open" && channel.bufferedAmount < bufferLimit) {
       try {
         channel.send(JSON.stringify(message));
       } catch (error) {
@@ -191,11 +194,11 @@ if (room) {
       cursor.className = "meeting-drawing-cursor";
       const label = document.createElement("span");
       label.className = "meeting-drawing-cursor-label";
-      label.textContent = peer.name;
       cursor.append(label);
       drawingCursors.append(cursor);
       remoteCursors.set(peer, cursor);
     }
+    cursor.querySelector(".meeting-drawing-cursor-label").textContent = peer.name;
     cursor.style.left = `${point.x * 100}%`;
     cursor.style.top = `${point.y * 100}%`;
   }
@@ -308,26 +311,34 @@ if (room) {
   }
 
   function configureDataChannel(peer, channel) {
-    if (channel.label !== "meeting-whiteboard") {
+    if (channel.label === "meeting-whiteboard") {
+      peer.dataChannel = channel;
+    } else if (channel.label === "meeting-cursors") {
+      peer.cursorChannel = channel;
+    } else {
       channel.close();
       return;
     }
-    peer.dataChannel = channel;
+
     channel.addEventListener("open", () => {
-      sendPeerMessage(peer, { type: "screen-share", active: Boolean(screenStream), senderId: userId });
+      if (channel.label === "meeting-whiteboard") {
+        sendPeerMessage(peer, { type: "screen-share", active: Boolean(screenStream), senderId: userId });
+      }
     });
     channel.addEventListener("close", () => {
-      setRemoteCursor(peer, null, false);
+      if (channel.label === "meeting-cursors") {
+        setRemoteCursor(peer, null, false);
+      }
     });
     channel.addEventListener("message", (event) => {
       if (typeof event.data !== "string" || event.data.length > 2048) return;
       try {
         const message = JSON.parse(event.data);
-        if (message.type === "screen-share") {
-          peer.tile.classList.toggle("is-screen-share", message.active === true);
-        } else if (message.type === "draw-cursor") {
+        if (channel.label === "meeting-cursors" && message.type === "draw-cursor") {
           setRemoteCursor(peer, normalizedPoint(message.point), message.active === true);
-        } else {
+        } else if (channel.label === "meeting-whiteboard" && message.type === "screen-share") {
+          peer.tile.classList.toggle("is-screen-share", message.active === true);
+        } else if (channel.label === "meeting-whiteboard") {
           applyDrawingMessage(message);
         }
       } catch {
@@ -492,6 +503,7 @@ if (room) {
       name: participant.name,
       offerSent: false,
       dataChannel: null,
+      cursorChannel: null,
       senders: new Map(),
       localOutgoingStream: new MediaStream(),
     };
@@ -533,6 +545,12 @@ if (room) {
     try {
       if (!peer.dataChannel) {
         configureDataChannel(peer, peer.connection.createDataChannel("meeting-whiteboard"));
+      }
+      if (!peer.cursorChannel) {
+        configureDataChannel(peer, peer.connection.createDataChannel("meeting-cursors", {
+          ordered: false,
+          maxRetransmits: 0,
+        }));
       }
       await syncPeerTracks(peer);
       const offer = await peer.connection.createOffer();
