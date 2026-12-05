@@ -11,7 +11,7 @@ $isLocalRequest = PHP_SAPI === "cli"
 	|| in_array($requestHost, ["localhost", "127.0.0.1", "::1"], true)
 	|| str_ends_with($requestHost, ".localhost");
 
-if (!$isLocalRequest && is_file($configPath)) {
+if (!$isLocalRequest && getenv("MYSQLHOST") === false && is_file($configPath)) {
 	$loadedConfig = require $configPath;
 	if (!is_array($loadedConfig)) {
 		throw new UnexpectedValueException("Hosting configuration must return an array.");
@@ -36,11 +36,36 @@ if (!$isLocalRequest && is_file($configPath)) {
 	}
 }
 
-$host = (string) ($config["DB_HOST"] ?? "localhost");
-$username = (string) ($config["DB_USERNAME"] ?? "root");
-$password = (string) ($config["DB_PASSWORD"] ?? "");
-$database = (string) ($config["DB_NAME"] ?? "edustream");
+$railwayHost = (string) (getenv("MYSQLHOST") ?: "");
+if ($railwayHost !== "") {
+	// Railway MySQL (reference variables MYSQLHOST, MYSQLPORT, ...)
+	$host = $railwayHost;
+	$username = (string) getenv("MYSQLUSER");
+	$password = (string) getenv("MYSQLPASSWORD");
+	$database = (string) getenv("MYSQLDATABASE");
+	$port = (int) (getenv("MYSQLPORT") ?: 3306);
+} else {
+	$host = (string) ($config["DB_HOST"] ?? "localhost");
+	$username = (string) ($config["DB_USERNAME"] ?? "root");
+	$password = (string) ($config["DB_PASSWORD"] ?? "");
+	$database = (string) ($config["DB_NAME"] ?? "edustream");
+	$port = 3306;
+}
 
-$conn = new mysqli($host, $username, $password, $database);
+$conn = new mysqli($host, $username, $password, $database, $port);
 $conn->set_charset("utf8mb4");
+
+// First run on Railway: import the schema and data if the database is empty.
+$importPath = dirname(__DIR__) . "/railway-import.sql";
+if ($railwayHost !== "" && is_file($importPath)) {
+	$hasUsers = $conn->query("SHOW TABLES LIKE 'users'")->num_rows > 0;
+	if (!$hasUsers) {
+		$conn->multi_query((string) file_get_contents($importPath));
+		do {
+			if ($result = $conn->store_result()) {
+				$result->free();
+			}
+		} while ($conn->more_results() && $conn->next_result());
+	}
+}
 ?>
