@@ -1,28 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Navbar Glassmorphism</title>
-  <link rel="stylesheet" type="text/css" href="taufik.css">
+  <meta name="theme-color" content="#344a5f">
+  <title>EduStream</title>
+  <script src="theme.js?v=1"></script>
+  <link rel="stylesheet" href="taufik.css?v=theme-1">
 </head>
 <body>
-
-<div class="bg-logo-large">
-  <img src="kopdes.png" alt="Background Logo Large">
-</div>
-
-<nav class="navbar-glass">
-  <div class="logo-container">
-    <a href="#">
-      <img src="kopdes.png" alt="Logo" class="main-logo">
-    </a>
-  </div>
-
-  <ul class="nav-links">
-    <li><a href="https://github.com">Home</a></li>
-    <li><a href="about.html">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
-  </ul>
-</nav>
-
+  <header class="home-header">
+    <a class="wordmark" href="index.html" aria-label="EduStream, beranda"><img class="brand-logo-image" src="edustream-logo.png" alt="EduStream"></a>
+    <nav class="home-nav" aria-label="Navigasi utama">
+      <a class="home-login-link" href="masuk.html">Masuk</a>
+      <a class="home-signup-link" href="register.php">Buat akun</a>
+    </nav>
+  </header>
+  <main class="meeting-hero">
+    <section class="meeting-copy">
+      <p class="meeting-kicker">Ruang belajar digital</p>
+      <h1>Kelas dan diskusi, <span>lebih dekat.</span></h1>
+      <p>Gabung, presentasikan, dan berkarya bersama dalam satu ruang pertemuan kampus yang terorganisir.</p>
+      <div class="meeting-actions">
+        <a class="meeting-primary" href="masuk.html">Masuk ke ruang meeting</a>
+        <a class="meeting-secondary" href="register.php">Daftar dengan NIM</a>
+      </div>
+    </section>
+    <div class="meeting-preview" aria-label="Pratinjau ruang meeting">
+      <div class="meeting-toolbar"><span></span><strong>Ruang Studi AI · 28 mahasiswa</strong><button type="button" aria-label="Tutup">×</button></div>
+      <div class="meeting-grid">
+        <div class="meeting-person featured"><span>TR</span><small>Taufik Rajab</small></div>
+        <div class="meeting-person"><span>AN</span><small>Anisa</small></div>
+        <div class="meeting-person"><span>DR</span><small>Dira</small></div>
+        <div class="meeting-person"><span>RM</span><small>Rama</small></div>
+      </div>
+      <div class="meeting-controls"><button type="button">◉</button><button type="button">⌁</button><button type="button">▣</button><button class="meeting-end" type="button">Keluar</button></div>
+    </div>
+  </main>
 </body>
 </html>
