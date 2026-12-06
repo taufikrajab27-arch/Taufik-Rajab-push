@@ -224,7 +224,6 @@ function oauthVerifyGoogleIdentityToken(string $identityToken, string $clientId,
     }
     $signature = oauthBase64UrlDecode($parts[2]);
     $verified = openssl_verify($parts[0] . "." . $parts[1], $signature, $publicKey, OPENSSL_ALGO_SHA256);
-    openssl_pkey_free($publicKey);
     if ($verified !== 1) {
         throw new RuntimeException("Google's identity token signature is invalid.");
     }
