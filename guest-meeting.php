@@ -48,7 +48,19 @@ $escape = static fn (string $value): string => htmlspecialchars(
       <form data-guest-join-form>
         <label for="guest-display-name">Nama tampilan</label>
         <input id="guest-display-name" name="display_name" type="text" minlength="2" maxlength="60" autocomplete="name" required>
-        <button class="meeting-action-button" type="submit">Gabung sebagai tamu</button>
+        <button class="meeting-action-button guest-join-button" type="submit">
+          <span class="guest-join-button-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M16 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H6.4A3.4 3.4 0 0 0 3 18.4V20" />
+              <circle cx="9.5" cy="7.5" r="3.5" />
+              <path d="M17 8h4m-2-2v4" />
+            </svg>
+          </span>
+          <span class="guest-join-button-label">Gabung sebagai tamu</span>
+          <svg class="guest-join-button-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
+        </button>
       </form>
       <p class="guest-meeting-feedback" data-guest-feedback role="status" hidden></p>
       <button class="guest-meeting-cancel" data-guest-cancel type="button" hidden>Batalkan permintaan</button>
@@ -106,6 +118,8 @@ $escape = static fn (string $value): string => htmlspecialchars(
         submitting = true;
         const button = form.querySelector('button[type="submit"]');
         button.disabled = true;
+        button.classList.add("is-loading");
+        button.querySelector(".guest-join-button-label").textContent = "Menghubungkan...";
         feedback.hidden = false;
         feedback.textContent = "Menghubungkan ke meeting...";
         try {
@@ -121,12 +135,15 @@ $escape = static fn (string $value): string => htmlspecialchars(
           }
           form.hidden = true;
           button.disabled = false;
+          button.classList.remove("is-loading");
           feedback.textContent = "Permintaan dikirim. Tunggu persetujuan host...";
           cancelButton.hidden = false;
           pollTimer = window.setInterval(checkStatus, 2000);
         } catch (error) {
           feedback.textContent = error.message;
           button.disabled = false;
+          button.classList.remove("is-loading");
+          button.querySelector(".guest-join-button-label").textContent = "Gabung sebagai tamu";
           submitting = false;
         }
       });
@@ -139,7 +156,10 @@ $escape = static fn (string $value): string => htmlspecialchars(
           feedback.textContent = "Permintaan dibatalkan.";
           cancelButton.hidden = true;
           form.hidden = false;
-          form.querySelector('button[type="submit"]').disabled = false;
+          const joinButton = form.querySelector('button[type="submit"]');
+          joinButton.disabled = false;
+          joinButton.classList.remove("is-loading");
+          joinButton.querySelector(".guest-join-button-label").textContent = "Gabung sebagai tamu";
           submitting = false;
         } catch (error) {
           feedback.textContent = error.message;

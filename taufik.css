@@ -6598,6 +6598,116 @@ html[data-theme="dark"] .meeting-room-body .meeting-participants-panel {
   text-decoration: none;
 }
 
+.guest-meeting-card .guest-join-button {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  gap: 12px;
+  overflow: hidden;
+  margin-top: 8px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #2869b7 0%, #397fe0 52%, #6559d8 100%);
+  box-shadow: 0 8px 18px rgba(49, 102, 190, 0.24);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  transition: box-shadow 180ms ease, filter 180ms ease, transform 180ms ease;
+}
+
+.guest-meeting-card .guest-join-button::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.18) 48%, transparent 70%);
+  content: "";
+  transform: translateX(-120%);
+  transition: transform 500ms ease;
+}
+
+.guest-join-button-icon,
+.guest-join-button-arrow {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.guest-join-button-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.guest-join-button-icon svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.guest-join-button-label {
+  position: relative;
+  flex: 1;
+  text-align: left;
+}
+
+.guest-join-button-arrow {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  transition: transform 180ms ease;
+}
+
+.guest-meeting-card .guest-join-button:hover {
+  filter: saturate(1.12) brightness(1.05);
+  box-shadow: 0 11px 24px rgba(49, 102, 190, 0.32);
+  transform: translateY(-2px);
+}
+
+.guest-join-button:hover::before {
+  transform: translateX(120%);
+}
+
+.guest-join-button:hover .guest-join-button-arrow {
+  transform: translateX(3px);
+}
+
+.guest-meeting-card .guest-join-button:focus-visible {
+  outline: 3px solid rgba(67, 133, 229, 0.4);
+  outline-offset: 3px;
+}
+
+.guest-meeting-card .guest-join-button:disabled,
+.guest-meeting-card .guest-join-button:disabled:hover {
+  cursor: wait;
+  filter: saturate(0.8);
+  transform: none;
+}
+
+.guest-join-button.is-loading .guest-join-button-icon {
+  border-color: transparent;
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: guest-join-spin 700ms linear infinite;
+}
+
+.guest-join-button.is-loading .guest-join-button-icon svg,
+.guest-join-button.is-loading .guest-join-button-arrow {
+  display: none;
+}
+
+@keyframes guest-join-spin {
+  to { transform: rotate(360deg); }
+}
+
 .guest-meeting-cancel {
   margin-top: 12px;
 }
@@ -6621,6 +6731,25 @@ html[data-theme="dark"] .guest-meeting-card input {
   border-color: rgba(198, 220, 244, 0.18);
   background: #101b27;
   color: #e8f0f8;
+}
+
+html[data-theme="dark"] .guest-meeting-card .guest-join-button,
+html[data-theme="dark"] .guest-meeting-card .guest-join-button:hover {
+  border: 0;
+  background: linear-gradient(110deg, #2869b7 0%, #397fe0 52%, #6559d8 100%);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest-meeting-card .guest-join-button,
+  .guest-join-button::before,
+  .guest-join-button-arrow {
+    transition: none;
+  }
+
+  .guest-join-button.is-loading .guest-join-button-icon {
+    animation-duration: 1.5s;
+  }
 }
 
 .account-security-card {
