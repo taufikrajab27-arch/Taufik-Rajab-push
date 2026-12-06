@@ -385,11 +385,27 @@ $renderMeetingHistory = static function (array $meetingRows): string {
           <input type="hidden" name="action" value="create">
           <label for="meeting-title">Nama meeting <span>(opsional)</span></label>
           <input id="meeting-title" name="title" type="text" maxlength="120" placeholder="Contoh: Diskusi kelompok">
-          <label for="meeting-admission">Tamu dari link</label>
-          <select id="meeting-admission" name="guest_admission_mode">
-            <option value="direct">Langsung masuk</option>
-            <option value="approval">Minta persetujuan host</option>
-          </select>
+          <fieldset class="meeting-admission-options">
+            <legend>Tamu dari link</legend>
+            <label class="meeting-admission-option" for="meeting-admission-direct">
+              <input id="meeting-admission-direct" name="guest_admission_mode" type="radio" value="direct" checked>
+              <span class="meeting-admission-radio" aria-hidden="true"></span>
+              <span class="meeting-admission-copy">
+                <strong>Langsung masuk</strong>
+                <small>Tamu bisa bergabung tanpa menunggu.</small>
+              </span>
+              <span class="meeting-admission-badge">Cepat</span>
+            </label>
+            <label class="meeting-admission-option" for="meeting-admission-approval">
+              <input id="meeting-admission-approval" name="guest_admission_mode" type="radio" value="approval">
+              <span class="meeting-admission-radio" aria-hidden="true"></span>
+              <span class="meeting-admission-copy">
+                <strong>Minta persetujuan</strong>
+                <small>Host menyetujui tamu sebelum masuk.</small>
+              </span>
+              <span class="meeting-admission-badge is-private">Host</span>
+            </label>
+          </fieldset>
           <button class="meeting-action-button" type="submit">Buat ruang meeting <span aria-hidden="true">→</span></button>
           <p class="meeting-form-feedback" data-meeting-feedback role="status" hidden></p>
         </form>
@@ -429,11 +445,27 @@ $renderMeetingHistory = static function (array $meetingRows): string {
           <input type="hidden" name="action" value="create">
           <label for="meeting-title-page">Nama meeting <span>(opsional)</span></label>
           <input id="meeting-title-page" name="title" type="text" maxlength="120" placeholder="Contoh: Diskusi kelompok">
-          <label for="meeting-admission-page">Tamu dari link</label>
-          <select id="meeting-admission-page" name="guest_admission_mode">
-            <option value="direct">Langsung masuk</option>
-            <option value="approval">Minta persetujuan host</option>
-          </select>
+          <fieldset class="meeting-admission-options">
+            <legend>Tamu dari link</legend>
+            <label class="meeting-admission-option" for="meeting-admission-page-direct">
+              <input id="meeting-admission-page-direct" name="guest_admission_mode" type="radio" value="direct" checked>
+              <span class="meeting-admission-radio" aria-hidden="true"></span>
+              <span class="meeting-admission-copy">
+                <strong>Langsung masuk</strong>
+                <small>Tamu bisa bergabung tanpa menunggu.</small>
+              </span>
+              <span class="meeting-admission-badge">Cepat</span>
+            </label>
+            <label class="meeting-admission-option" for="meeting-admission-page-approval">
+              <input id="meeting-admission-page-approval" name="guest_admission_mode" type="radio" value="approval">
+              <span class="meeting-admission-radio" aria-hidden="true"></span>
+              <span class="meeting-admission-copy">
+                <strong>Minta persetujuan</strong>
+                <small>Host menyetujui tamu sebelum masuk.</small>
+              </span>
+              <span class="meeting-admission-badge is-private">Host</span>
+            </label>
+          </fieldset>
           <button class="meeting-action-button" type="submit">Buat ruang meeting <span aria-hidden="true">→</span></button>
           <p class="meeting-form-feedback" data-meeting-feedback role="status" hidden></p>
         </form>
