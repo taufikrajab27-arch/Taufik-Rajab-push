@@ -152,7 +152,9 @@ $escape = static fn (string $value): string => htmlspecialchars(
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="<?= $escape((string) $_SESSION["csrf_token"]) ?>">
+  <meta name="theme-color" content="#344a5f">
   <title>Keamanan akun | EduStream</title>
+  <script src="theme.js?v=1"></script>
   <link rel="stylesheet" href="taufik.css?v=<?= (int) filemtime(__DIR__ . "/taufik.css") ?>">
 </head>
 <body>

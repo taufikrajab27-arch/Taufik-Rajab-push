@@ -6673,6 +6673,22 @@ html[data-theme="dark"] .theme-setting-field select {
   color-scheme: dark;
 }
 
+html[data-theme="dark"] .login-form input[name="authenticator_code"] {
+  border-color: #6fa7e5;
+  background: #203b56;
+  box-shadow: inset 0 0 0 1px rgba(169, 204, 255, 0.1);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-align: center;
+}
+
+html[data-theme="dark"] .login-form input[name="authenticator_code"]:focus {
+  border-color: #a9ccff;
+  box-shadow: 0 0 0 3px rgba(116, 169, 231, 0.28);
+}
+
 html[data-theme="dark"] .login-form input::placeholder,
 html[data-theme="dark"] .register-form input::placeholder {
   color: #8799ac;
