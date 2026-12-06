@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS meeting_signals (
   meeting_id BIGINT UNSIGNED NOT NULL,
   sender_user_id BIGINT UNSIGNED NOT NULL,
   recipient_user_id BIGINT UNSIGNED NOT NULL,
-  signal_type ENUM('offer', 'answer') NOT NULL,
+  signal_type ENUM('offer', 'answer', 'candidate') NOT NULL,
   payload MEDIUMTEXT NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

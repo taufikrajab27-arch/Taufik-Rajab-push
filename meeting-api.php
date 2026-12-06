@@ -556,14 +556,34 @@ try {
         $recipientId = (int) ($request["recipient_id"] ?? 0);
         $signalType = (string) ($request["signal_type"] ?? "");
         $signalPayload = $request["payload"] ?? null;
+        $isDescription = in_array($signalType, ["offer", "answer"], true)
+            && is_array($signalPayload)
+            && is_string($signalPayload["sdp"] ?? null)
+            && strlen($signalPayload["sdp"]) <= 30000
+            && ($signalPayload["type"] ?? "") === $signalType;
+        $isCandidate = $signalType === "candidate"
+            && is_array($signalPayload)
+            && is_string($signalPayload["candidate"] ?? null)
+            && $signalPayload["candidate"] !== ""
+            && strlen($signalPayload["candidate"]) <= 2048
+            && (
+                !array_key_exists("sdpMid", $signalPayload)
+                || $signalPayload["sdpMid"] === null
+                || (is_string($signalPayload["sdpMid"]) && strlen($signalPayload["sdpMid"]) <= 256)
+            )
+            && (
+                !array_key_exists("sdpMLineIndex", $signalPayload)
+                || $signalPayload["sdpMLineIndex"] === null
+                || (
+                    is_int($signalPayload["sdpMLineIndex"])
+                    && $signalPayload["sdpMLineIndex"] >= 0
+                    && $signalPayload["sdpMLineIndex"] <= 100
+                )
+            );
         if (
             $recipientId < 1
             || $recipientId === $userId
-            || !in_array($signalType, ["offer", "answer"], true)
-            || !is_array($signalPayload)
-            || !is_string($signalPayload["sdp"] ?? null)
-            || strlen($signalPayload["sdp"]) > 30000
-            || ($signalPayload["type"] ?? "") !== $signalType
+            || (!$isDescription && !$isCandidate)
         ) {
             meetingApiRespond(["error" => "Data koneksi meeting tidak valid."], 422);
         }

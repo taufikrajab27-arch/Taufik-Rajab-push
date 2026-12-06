@@ -410,22 +410,6 @@ if (room) {
   window.addEventListener("resize", resizeWhiteboard);
   resizeWhiteboard();
 
-  function waitForIceGathering(connection) {
-    if (connection.iceGatheringState === "complete") {
-      return Promise.resolve();
-    }
-
-    return new Promise((resolve) => {
-      const timeout = window.setTimeout(resolve, 8000);
-      connection.addEventListener("icegatheringstatechange", () => {
-        if (connection.iceGatheringState === "complete") {
-          window.clearTimeout(timeout);
-          resolve();
-        }
-      }, { once: true });
-    });
-  }
-
   function participantElement(participant) {
     const key = String(participant.user_id);
     let item = participantItems.get(key);
@@ -509,11 +493,27 @@ if (room) {
       offerSent: false,
       dataChannel: null,
       cursorChannel: null,
+      localDescriptionSent: false,
+      pendingLocalCandidates: [],
+      pendingRemoteCandidates: [],
       senders: new Map(),
       localOutgoingStream: new MediaStream(),
     };
     peerConnections.set(userKey, peer);
 
+    connection.addEventListener("icecandidate", (event) => {
+      if (!event.candidate) {
+        return;
+      }
+      const candidate = event.candidate.toJSON();
+      if (!peer.localDescriptionSent) {
+        peer.pendingLocalCandidates.push(candidate);
+        return;
+      }
+      void sendCandidate(participant.user_id, candidate).catch((error) => {
+        showFeedback(`Kandidat koneksi ke ${peer.name} gagal dikirim: ${error.message}`, "error");
+      });
+    });
     connection.addEventListener("track", (event) => {
       if (event.streams[0]) {
         video.srcObject = event.streams[0];
@@ -541,6 +541,36 @@ if (room) {
     });
   }
 
+  async function sendCandidate(participantId, candidate) {
+    await sendRequest({
+      action: "signal",
+      recipient_id: participantId,
+      signal_type: "candidate",
+      payload: candidate,
+    });
+  }
+
+  async function sendPendingCandidates(peer, participantId) {
+    peer.localDescriptionSent = true;
+    for (const candidate of peer.pendingLocalCandidates.splice(0)) {
+      await sendCandidate(participantId, candidate);
+    }
+  }
+
+  async function addRemoteCandidate(peer, candidate) {
+    if (!peer.connection.remoteDescription) {
+      peer.pendingRemoteCandidates.push(candidate);
+      return;
+    }
+    await peer.connection.addIceCandidate(candidate);
+  }
+
+  async function addPendingRemoteCandidates(peer) {
+    for (const candidate of peer.pendingRemoteCandidates.splice(0)) {
+      await peer.connection.addIceCandidate(candidate);
+    }
+  }
+
   async function initiateOffer(participant) {
     const peer = createPeer(participant);
     if (peer.offerSent || peer.connection.signalingState !== "stable") {
@@ -560,8 +590,8 @@ if (room) {
       await syncPeerTracks(peer);
       const offer = await peer.connection.createOffer();
       await peer.connection.setLocalDescription(offer);
-      await waitForIceGathering(peer.connection);
       await sendDescription(participant.user_id, "offer", peer.connection.localDescription);
+      await sendPendingCandidates(peer, participant.user_id);
     } catch (error) {
       peer.offerSent = false;
       showFeedback(`Tidak dapat memulai koneksi meeting: ${error.message}`, "error");
@@ -577,14 +607,18 @@ if (room) {
       pendingSignals.push(signal);
       return;
     }
-    if (signal.type === "offer") {
+    if (signal.type === "candidate") {
+      await addRemoteCandidate(peer, signal.payload);
+    } else if (signal.type === "offer") {
       await peer.connection.setRemoteDescription(signal.payload);
+      await addPendingRemoteCandidates(peer);
       const answer = await peer.connection.createAnswer();
       await peer.connection.setLocalDescription(answer);
-      await waitForIceGathering(peer.connection);
       await sendDescription(signal.sender_id, "answer", peer.connection.localDescription);
+      await sendPendingCandidates(peer, signal.sender_id);
     } else if (signal.type === "answer" && peer.connection.signalingState === "have-local-offer") {
       await peer.connection.setRemoteDescription(signal.payload);
+      await addPendingRemoteCandidates(peer);
     }
   }
 
