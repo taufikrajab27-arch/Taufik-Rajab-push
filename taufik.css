@@ -7026,6 +7026,40 @@ html[data-theme="dark"] .guest-meeting-card .guest-join-button:hover {
   margin-top: 18px;
 }
 
+.dashboard-body .security-back-link {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-color: #c5dcf4;
+  background: #e8f2ff;
+  color: #1d5685;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.dashboard-body .security-back-link:hover {
+  transform: translateY(-1px);
+  border-color: #91b9e5;
+  background: #d7eaff;
+  color: #16466e;
+}
+
+html[data-theme="dark"] .dashboard-body .security-back-link {
+  border-color: rgba(130, 180, 235, 0.38);
+  background: #24496b;
+  color: #f3f8ff;
+}
+
+html[data-theme="dark"] .dashboard-body .security-back-link:hover {
+  border-color: rgba(165, 205, 248, 0.64);
+  background: #315d84;
+  color: #fff;
+}
+
 html[data-theme="dark"] .security-status,
 html[data-theme="dark"] .security-warning,
 html[data-theme="dark"] .security-secret-label,
