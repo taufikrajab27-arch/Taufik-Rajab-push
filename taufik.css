@@ -1935,6 +1935,11 @@ a {
   background: rgba(255, 255, 255, 0.8);
 }
 
+.login-body .site-header .header-link {
+  color: #244564;
+  font-weight: 800;
+}
+
 .submit-button,
 .home-signup-link,
 .meeting-primary {
@@ -6615,6 +6620,17 @@ html[data-theme="dark"] .register-login-link,
 html[data-theme="dark"] .header-link,
 html[data-theme="dark"] .meeting-setup-footer > a {
   color: #d3e2f1;
+}
+
+html[data-theme="dark"] .login-body .site-header .header-link {
+  color: #f0f6ff;
+  border-color: rgba(198, 220, 244, 0.24);
+  background: #263b52;
+}
+
+html[data-theme="dark"] .login-body .site-header .header-link:hover {
+  border-color: rgba(198, 220, 244, 0.42);
+  background: #344d68;
 }
 
 html[data-theme="dark"] .login-card h1,
