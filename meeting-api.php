@@ -59,6 +59,20 @@ if (
     meetingApiRespond(["error" => "Akun tamu hanya dapat menggunakan fitur meeting."], 403);
 }
 require __DIR__ . "/koneksi/koneksi.php";
+require __DIR__ . "/profile-completion.php";
+
+if (
+    isset($_SESSION["user_id"])
+    && empty($_SESSION["is_guest"])
+    && !in_array($action, ["complete_profile", "profile", "profile_avatar", "delete_avatar"], true)
+    && !isUserProfileComplete($conn, $userId)
+) {
+    meetingApiRespond([
+        "error" => "Lengkapi profil wajib sebelum menggunakan fitur ini.",
+        "profile_incomplete" => true,
+        "redirect" => "dashboard.php?page=profile",
+    ], 403);
+}
 
 $transactionStarted = false;
 try {
@@ -631,6 +645,7 @@ try {
             $conn->query("ALTER TABLE mahasiswa ADD COLUMN semester_started_at DATE DEFAULT NULL");
         } catch (mysqli_sql_exception) {}
         $nim = trim((string) ($request["nim"] ?? ""));
+        $fullName = trim((string) ($request["full_name"] ?? ""));
         $studyProgram = trim((string) ($request["study_program"] ?? ""));
         $semester = (int) ($request["semester"] ?? 0);
         $provinceName = trim((string) ($request["province_name"] ?? ""));
@@ -652,7 +667,7 @@ try {
         $profileStatement->close();
 
         $nim = $nim !== "" ? strtoupper($nim) : (string) ($currentProfile["nim"] ?? "");
-        if ($nim !== "" && preg_match('/^[A-Z0-9.-]{5,20}$/', $nim) !== 1) {
+        if ($nim === "" || preg_match('/^[A-Z0-9.-]{5,20}$/', $nim) !== 1) {
             meetingApiRespond(["error" => "Format NIM tidak valid."], 422);
         }
         if ($nim !== "") {
@@ -678,27 +693,39 @@ try {
         $regencyName = $regencyName !== "" ? $regencyName : (string) ($currentProfile["regency_name"] ?? "");
         $districtName = $districtName !== "" ? $districtName : (string) ($currentProfile["district_name"] ?? "");
         $villageName = $villageName !== "" ? $villageName : (string) ($currentProfile["village_name"] ?? "");
-        $fullName = trim((string) (
-            $currentProfile["display_name"]
-            ?? $currentProfile["full_name"]
-            ?? explode("@", (string) ($currentProfile["email"] ?? ""))[0]
-        ));
+        $fullName = $fullName !== "" ? $fullName : (string) ($currentProfile["full_name"] ?? "");
+        if ($fullName === "" || mb_strlen($fullName) > 100) {
+            meetingApiRespond(["error" => "Nama lengkap wajib diisi (maksimal 100 karakter)."], 422);
+        }
+        if ($studyProgram === "" || mb_strlen($studyProgram) > 100) {
+            meetingApiRespond(["error" => "Program studi wajib diisi (maksimal 100 karakter)."], 422);
+        }
+        foreach ([
+            "Provinsi" => $provinceName,
+            "Kabupaten/Kota" => $regencyName,
+            "Kecamatan" => $districtName,
+            "Desa/Kelurahan" => $villageName,
+        ] as $locationLabel => $locationValue) {
+            if ($locationValue === "" || mb_strlen($locationValue) > 100) {
+                meetingApiRespond(["error" => "{$locationLabel} wajib diisi (maksimal 100 karakter)."], 422);
+            }
+        }
         $semesterStartedAt = date("Y-m-d");
 
-        if ($nim !== "") {
-            $studentStatement = $conn->prepare(
-                "INSERT INTO mahasiswa (nim, full_name, study_program, semester, semester_started_at)
-                 VALUES (?, ?, ?, ?, COALESCE(?, CURRENT_DATE))
-                 ON DUPLICATE KEY UPDATE
-                   full_name = VALUES(full_name),
-                   study_program = VALUES(study_program),
-                   semester = VALUES(semester),
-                   semester_started_at = COALESCE(semester_started_at, CURRENT_DATE)"
-            );
-            $studentStatement->bind_param("sssis", $nim, $fullName, $studyProgram, $semester, $semesterStartedAt);
-            $studentStatement->execute();
-            $studentStatement->close();
-        }
+        $conn->begin_transaction();
+        $transactionStarted = true;
+        $studentStatement = $conn->prepare(
+            "INSERT INTO mahasiswa (nim, full_name, study_program, semester, semester_started_at)
+             VALUES (?, ?, ?, ?, COALESCE(?, CURRENT_DATE))
+             ON DUPLICATE KEY UPDATE
+               full_name = VALUES(full_name),
+               study_program = VALUES(study_program),
+               semester = VALUES(semester),
+               semester_started_at = COALESCE(semester_started_at, CURRENT_DATE)"
+        );
+        $studentStatement->bind_param("sssis", $nim, $fullName, $studyProgram, $semester, $semesterStartedAt);
+        $studentStatement->execute();
+        $studentStatement->close();
 
         $updateStatement = $conn->prepare(
             "UPDATE users SET nim = ?, province_name = ?, regency_name = ?, district_name = ?, village_name = ? WHERE id = ?"
@@ -714,7 +741,15 @@ try {
         );
         $updateStatement->execute();
         $updateStatement->close();
-        meetingApiRespond(["ok" => true, "message" => "Kelengkapan profil berhasil disimpan."]);
+        $conn->commit();
+        $transactionStarted = false;
+        $_SESSION["profile_complete_user_id"] = $userId;
+        $_SESSION["profile_complete"] = true;
+        meetingApiRespond([
+            "ok" => true,
+            "message" => "Kelengkapan profil berhasil disimpan.",
+            "profile_complete" => true,
+        ]);
     }
 
     if ($action === "delete_avatar") {

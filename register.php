@@ -182,6 +182,14 @@ $escape = static fn (string $value): string => htmlspecialchars(
           <p class="register-error" role="alert"><?= $escape($error) ?></p>
         <?php endif; ?>
 
+        <div class="social-options register-social-options">
+          <a class="social-button" href="oauth.php?provider=google&amp;flow=register">
+            <img class="social-icon" src="google.png" alt="" aria-hidden="true">
+            Daftar dengan Google
+          </a>
+        </div>
+        <div class="divider" aria-hidden="true">atau daftar dengan email</div>
+
         <form class="login-form register-form" action="register.php" method="post" data-auth-form>
           <div class="register-fields-grid">
             <div class="register-field register-field-wide">
@@ -257,13 +265,6 @@ $escape = static fn (string $value): string => htmlspecialchars(
           <button class="submit-button register-submit" type="submit">Buat akun</button>
           <p class="register-terms">Dengan mendaftar, kamu membuat akun mahasiswa EduStream.</p>
         </form>
-        <div class="divider" aria-hidden="true">atau sudah punya akun mahasiswa?</div>
-        <div class="social-options register-social-options">
-          <a class="social-button" href="oauth.php?provider=google">
-            <img class="social-icon" src="google.png" alt="" aria-hidden="true">
-            Masuk dengan Google
-          </a>
-        </div>
       <?php endif; ?>
     </section>
   </main>

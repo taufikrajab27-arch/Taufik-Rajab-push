@@ -12,7 +12,12 @@ if (!isset($_SESSION["csrf_token"])) {
 
 require __DIR__ . "/totp.php";
 require __DIR__ . "/koneksi/koneksi.php";
+require __DIR__ . "/profile-completion.php";
 $userId = (int) $_SESSION["user_id"];
+if (!isUserProfileComplete($conn, $userId)) {
+    header("Location: dashboard.php?page=profile", true, 303);
+    exit;
+}
 $message = "";
 $error = "";
 $pendingSecret = $_SESSION["pending_totp_setup"]["secret"] ?? null;

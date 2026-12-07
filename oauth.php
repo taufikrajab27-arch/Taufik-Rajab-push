@@ -246,7 +246,7 @@ function oauthVerifyGoogleIdentityToken(string $identityToken, string $clientId,
     return $claims;
 }
 
-function oauthCompleteLogin(string $provider, array $identity): never
+function oauthCompleteLogin(string $provider, array $identity, string $flow = "login"): never
 {
     $providerUserId = trim((string) ($identity["sub"] ?? ""));
     $email = strtolower(trim((string) ($identity["email"] ?? "")));
@@ -302,9 +302,30 @@ function oauthCompleteLogin(string $provider, array $identity): never
             $userExists = $userStatement->fetch();
             $userStatement->close();
             if (!$userExists) {
-                $conn->rollback();
-                $transactionStarted = false;
-                oauthShowMessage("Email terverifikasi ini belum terdaftar sebagai akun mahasiswa. Daftar dengan NIM terlebih dahulu, lalu masuk dengan Google.");
+                if ($flow !== "register") {
+                    $conn->rollback();
+                    $transactionStarted = false;
+                    oauthShowMessage("Email Google ini belum memiliki akun. Daftar menggunakan Google atau buat akun mahasiswa terlebih dahulu.");
+                }
+
+                $displayName = trim((string) ($identity["name"] ?? ""));
+                if ($displayName === "") {
+                    $displayName = explode("@", $email)[0];
+                }
+                $displayName = mb_substr($displayName, 0, 100);
+                $passwordHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
+                if (!is_string($passwordHash)) {
+                    throw new RuntimeException("Unable to create a password hash for the Google account.");
+                }
+                $createUserStatement = $conn->prepare(
+                    "INSERT INTO users (email, display_name, password_hash) VALUES (?, ?, ?)"
+                );
+                $createUserStatement->bind_param("sss", $email, $displayName, $passwordHash);
+                $createUserStatement->execute();
+                $userId = (int) $conn->insert_id;
+                $createUserStatement->close();
+                $userEmail = $email;
+                $userNim = null;
             }
 
             $linkStatement = $conn->prepare(
@@ -419,7 +440,7 @@ if ($isCallback) {
                 (string) ($pending["nonce"] ?? "")
             );
         }
-        oauthCompleteLogin($callbackProvider, $identity);
+        oauthCompleteLogin($callbackProvider, $identity, (string) ($pending["flow"] ?? "login"));
     } catch (mysqli_sql_exception $exception) {
         error_log("OAuth database connection failed: " . $exception->getMessage());
         oauthShowMessage("Layanan login sedang tidak tersedia. Coba lagi nanti.");
@@ -450,12 +471,13 @@ $authorizationParameters = [
     "client_id" => $clientId,
     "redirect_uri" => $redirectUri,
     "response_type" => "code",
-    "scope" => "openid email",
+    "scope" => "openid email profile",
     "state" => $state,
     "nonce" => $nonce,
 ];
 $pending = [
     "provider" => $provider,
+    "flow" => ($_GET["flow"] ?? "") === "register" ? "register" : "login",
     "state" => $state,
     "nonce" => $nonce,
     "created_at" => time(),

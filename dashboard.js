@@ -18,6 +18,9 @@ async function submitMeetingRequest(payload) {
   }
 
   if (!response.ok) {
+    if (result.profile_incomplete && result.redirect) {
+      window.location.assign(result.redirect);
+    }
     throw new Error(result.error ?? "Permintaan meeting gagal diproses.");
   }
 
@@ -163,6 +166,9 @@ profileCompletionForm?.addEventListener("submit", async (event) => {
     feedback.textContent = result.message;
     feedback.dataset.status = "success";
     feedback.hidden = false;
+    if (result.profile_complete) {
+      window.setTimeout(() => window.location.reload(), 700);
+    }
   } catch (error) {
     feedback.textContent = error.message;
     feedback.dataset.status = "error";

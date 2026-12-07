@@ -20,7 +20,12 @@ if (preg_match('/^[A-F0-9]{10}$/', $roomCode) !== 1) {
 }
 
 require __DIR__ . "/koneksi/koneksi.php";
+require __DIR__ . "/profile-completion.php";
 $userId = (int) $_SESSION["user_id"];
+if (empty($_SESSION["is_guest"]) && !isUserProfileComplete($conn, $userId)) {
+    header("Location: dashboard.php?page=profile", true, 303);
+    exit;
+}
 $statement = $conn->prepare(
     "SELECT m.title, m.status,
             COALESCE(NULLIF(u.display_name, ''), NULLIF(student.full_name, ''), SUBSTRING_INDEX(u.email, '@', 1)) AS display_name,

@@ -180,12 +180,10 @@ $profileLocation = array_filter([
     $profile["province_name"] ?? "",
 ], static fn (string $place): bool => trim($place) !== "");
 $missingProfileFields = [];
-if (trim($displayName) === "") $missingProfileFields[] = "Nama pengguna";
-if (empty($profile["avatar_path"])) $missingProfileFields[] = "Foto profil";
-if (trim((string) ($profile["nim"] ?? "")) === "") $missingProfileFields[] = "NIM";
+if (trim((string) ($profile["full_name"] ?? "")) === "") $missingProfileFields[] = "Nama lengkap";
+if (preg_match('/^[A-Z0-9.-]{5,20}$/', strtoupper(trim((string) ($profile["nim"] ?? "")))) !== 1) $missingProfileFields[] = "NIM";
 if (trim((string) ($profile["study_program"] ?? "")) === "") $missingProfileFields[] = "Program studi";
-if ((int) ($profile["semester"] ?? 0) < 1) $missingProfileFields[] = "Semester";
-if (trim($semesterStartedAt) === "") $missingProfileFields[] = "Tanggal mulai semester";
+if ((int) ($profile["semester"] ?? 0) < 1 || (int) ($profile["semester"] ?? 0) > 8) $missingProfileFields[] = "Semester";
 if (
     trim((string) ($profile["province_name"] ?? "")) === ""
     || trim((string) ($profile["regency_name"] ?? "")) === ""
@@ -195,10 +193,16 @@ if (
     $missingProfileFields[] = "Lokasi";
 }
 $profileIsComplete = count($missingProfileFields) === 0;
+$_SESSION["profile_complete_user_id"] = $userId;
+$_SESSION["profile_complete"] = $profileIsComplete;
 $allowedPages = ["dashboard", "meetings", "statistics", "profile", "settings"];
 $activePage = (string) ($_GET["page"] ?? "dashboard");
 if (!in_array($activePage, $allowedPages, true)) {
     $activePage = "dashboard";
+}
+if (!$profileIsComplete && $activePage !== "profile") {
+    header("Location: dashboard.php?page=profile", true, 303);
+    exit;
 }
 $pageTitles = [
     "dashboard" => "Dashboard",
@@ -298,6 +302,7 @@ $renderMeetingHistory = static function (array $meetingRows): string {
     <a class="wordmark dashboard-wordmark" href="dashboard.php" aria-label="EduStream, dashboard"><img class="brand-logo-image" src="edustream-logo.png" alt="EduStream"></a>
     <p class="dashboard-nav-label">WORKSPACE</p>
     <nav class="dashboard-nav">
+      <?php if ($profileIsComplete): ?>
       <a class="dashboard-nav-link <?= $activePage === "dashboard" ? "active" : "" ?>" href="dashboard.php?page=dashboard" <?= $activePage === "dashboard" ? 'aria-current="page"' : "" ?>>
         <span aria-hidden="true">⌂</span>
         Dashboard
@@ -310,21 +315,24 @@ $renderMeetingHistory = static function (array $meetingRows): string {
         <span aria-hidden="true">▥</span>
         Statistik harian
       </a>
+      <?php endif; ?>
       <a class="dashboard-nav-link <?= $activePage === "profile" ? "active" : "" ?>" href="dashboard.php?page=profile" <?= $activePage === "profile" ? 'aria-current="page"' : "" ?>>
         <span aria-hidden="true">◉</span>
         Profil
       </a>
-      <a class="dashboard-nav-link <?= $activePage === "settings" ? "active" : "" ?>" href="dashboard.php?page=settings" <?= $activePage === "settings" ? 'aria-current="page"' : "" ?>>
+      <?php if ($profileIsComplete): ?><a class="dashboard-nav-link <?= $activePage === "settings" ? "active" : "" ?>" href="dashboard.php?page=settings" <?= $activePage === "settings" ? 'aria-current="page"' : "" ?>>
         <span aria-hidden="true">⚙</span>
         Pengaturan
-      </a>
+      </a><?php endif; ?>
     </nav>
+    <?php if ($profileIsComplete): ?>
     <p class="dashboard-nav-label dashboard-nav-label-secondary">MEETING</p>
     <div class="dashboard-sidebar-note">
       <span class="sidebar-note-icon" aria-hidden="true">◉</span>
       <p>Buat ruang belajar atau bergabung dengan kode meeting.</p>
       <a href="dashboard.php?page=meetings">Buka Meet <span aria-hidden="true">→</span></a>
     </div>
+    <?php endif; ?>
     <div class="dashboard-account">
       <div class="account-avatar" aria-hidden="true"><?= htmlspecialchars(strtoupper(substr($displayName, 0, 1)), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></div>
       <div class="account-copy">
@@ -343,10 +351,10 @@ $renderMeetingHistory = static function (array $meetingRows): string {
       </div>
       <div class="dashboard-header-actions">
         <span class="dashboard-welcome">Halo, <?= htmlspecialchars($displayName, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></span>
-        <a class="dashboard-create-button dashboard-meet-link" href="dashboard.php?page=meetings">
+        <?php if ($profileIsComplete): ?><a class="dashboard-create-button dashboard-meet-link" href="dashboard.php?page=meetings">
           <span aria-hidden="true">＋</span>
           Buat Meet
-        </a>
+        </a><?php endif; ?>
       </div>
     </header>
 
@@ -521,7 +529,7 @@ $renderMeetingHistory = static function (array $meetingRows): string {
           <strong><?= htmlspecialchars($displayName, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></strong>
           <span><?= htmlspecialchars((string) ($profile["email"] ?? $userEmail), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></span>
         </div>
-        <a class="header-link security-back-link" href="account-security.php">Keamanan akun · Google Authenticator</a>
+        <?php if ($profileIsComplete): ?><a class="header-link security-back-link" href="account-security.php">Keamanan akun · Google Authenticator</a><?php endif; ?>
         <?php if ($profileIsComplete): ?>
           <div class="profile-complete-badge" role="status">
             <span aria-hidden="true">✓</span>
@@ -532,20 +540,24 @@ $renderMeetingHistory = static function (array $meetingRows): string {
             <div class="profile-completion-heading">
               <div>
                 <p class="dashboard-eyebrow">LENGKAPI PROFIL</p>
-                <strong>Data profil belum lengkap</strong>
+                <strong>Lengkapi profil sebelum melanjutkan</strong>
               </div>
-              <span><?= count($missingProfileFields) ?> belum diisi</span>
+              <span><?= count($missingProfileFields) ?> data wajib</span>
             </div>
             <p class="profile-completion-list"><?= htmlspecialchars("Belum tersedia: " . implode(", ", $missingProfileFields), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></p>
+            <p class="profile-completion-photo">Nama lengkap, NIM, program studi, semester, dan lokasi wajib diisi. Foto profil boleh ditambahkan nanti.</p>
             <form class="profile-completion-form" data-profile-completion-form>
               <input type="hidden" name="action" value="complete_profile">
-              <?php if (trim((string) ($profile["nim"] ?? "")) === ""): ?>
-                <label for="completion-nim"><span>NIM</span><input id="completion-nim" name="nim" type="text" maxlength="20" required placeholder="Contoh: 05202425086"></label>
+              <?php if (trim((string) ($profile["full_name"] ?? "")) === ""): ?>
+                <label for="completion-full-name"><span>Nama lengkap</span><input id="completion-full-name" name="full_name" type="text" maxlength="100" required value="<?= htmlspecialchars((string) ($profile["display_name"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" placeholder="Nama sesuai identitas"></label>
+              <?php endif; ?>
+              <?php if (preg_match('/^[A-Z0-9.-]{5,20}$/', strtoupper(trim((string) ($profile["nim"] ?? "")))) !== 1): ?>
+                <label for="completion-nim"><span>NIM</span><input id="completion-nim" name="nim" type="text" minlength="5" maxlength="20" pattern="[A-Za-z0-9.-]{5,20}" required placeholder="Contoh: 05202425086"></label>
               <?php endif; ?>
               <?php if (trim((string) ($profile["study_program"] ?? "")) === ""): ?>
                 <label for="completion-program"><span>Program studi</span><input id="completion-program" name="study_program" type="text" maxlength="100" required placeholder="Contoh: Informatika"></label>
               <?php endif; ?>
-              <?php if ((int) ($profile["semester"] ?? 0) < 1): ?>
+              <?php if ((int) ($profile["semester"] ?? 0) < 1 || (int) ($profile["semester"] ?? 0) > 8): ?>
                 <label for="completion-semester"><span>Semester</span><select id="completion-semester" name="semester" required><option value="">Pilih semester</option><?php for ($semester = 1; $semester <= 8; $semester++): ?><option value="<?= $semester ?>">Semester <?= $semester ?></option><?php endfor; ?></select></label>
               <?php endif; ?>
               <?php if (
@@ -559,10 +571,7 @@ $renderMeetingHistory = static function (array $meetingRows): string {
                 <label for="completion-district"><span>Kecamatan</span><input id="completion-district" name="district_name" type="text" maxlength="100" required value="<?= htmlspecialchars((string) ($profile["district_name"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>"></label>
                 <label for="completion-village"><span>Desa/Kelurahan</span><input id="completion-village" name="village_name" type="text" maxlength="100" required value="<?= htmlspecialchars((string) ($profile["village_name"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>"></label>
               <?php endif; ?>
-              <?php if (empty($profile["avatar_path"])): ?>
-                <p class="profile-completion-photo">Foto profil dapat ditambahkan melalui foto profil di atas.</p>
-              <?php endif; ?>
-              <?php if (count($missingProfileFields) > (empty($profile["avatar_path"]) ? 1 : 0)): ?>
+              <?php if ($missingProfileFields !== []): ?>
                 <button class="meeting-action-button" type="submit">Simpan kelengkapan profil</button>
               <?php endif; ?>
               <p class="meeting-form-feedback" data-profile-completion-feedback role="status" hidden></p>

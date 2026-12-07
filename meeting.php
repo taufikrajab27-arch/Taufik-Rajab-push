@@ -79,7 +79,12 @@ if (preg_match('/^[A-F0-9]{10}$/', $roomCode) !== 1) {
 }
 
 require __DIR__ . "/koneksi/koneksi.php";
+require __DIR__ . "/profile-completion.php";
 $userId = (int) $_SESSION["user_id"];
+if (empty($_SESSION["is_guest"]) && !isUserProfileComplete($conn, $userId)) {
+    header("Location: dashboard.php?page=profile", true, 303);
+    exit;
+}
 $statement = $conn->prepare(
     "SELECT m.id, m.room_code, m.title, m.status, m.host_user_id,
             m.guest_admission_mode, m.guest_link_token,
