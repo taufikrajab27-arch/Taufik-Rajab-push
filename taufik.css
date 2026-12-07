@@ -9186,18 +9186,21 @@ html[data-theme="dark"] .meeting-setup-preview-actions .meeting-device-toggle[ar
 }
 
 .meeting-control-bar .meeting-noise-mode {
-  min-height: 42px;
-  gap: 9px;
-  padding: 4px 10px;
+  box-sizing: border-box;
+  height: 35px;
+  min-height: 35px;
+  gap: 6px;
+  padding: 4px 8px;
   border-radius: 999px;
 }
 
-.meeting-control-bar .meeting-noise-mode select {
+.meeting-control-bar .meeting-noise-mode select,
+html[data-theme="light"] .meeting-control-bar .meeting-noise-mode select {
   box-sizing: border-box;
-  width: 120px;
-  height: 34px;
-  min-height: 34px;
-  padding: 0 28px 0 12px;
+  width: 90px;
+  height: 27px;
+  min-height: 27px;
+  padding: 0 24px 0 10px;
   border: 1px solid rgba(255, 255, 255, 0.52);
   border-radius: 999px;
   background-color: rgba(255, 255, 255, 0.24);
