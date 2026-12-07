@@ -9282,3 +9282,40 @@ html[data-theme="dark"] .meeting-control-bar button.meeting-start-media.is-start
   background-image: none;
   color: #b7e5cd;
 }
+
+html[data-theme="light"] .guest-meeting-card input {
+  color: #172b43;
+  caret-color: #245a96;
+}
+
+html[data-theme="light"] .guest-meeting-card input::placeholder {
+  color: #526273;
+  opacity: 1;
+}
+
+html[data-theme="light"] .guest-meeting-card .guest-join-button,
+html[data-theme="light"] .guest-meeting-card .guest-join-button:hover {
+  background: linear-gradient(110deg, #245a96 0%, #315da0 52%, #414d99 100%);
+  color: #fff;
+}
+
+html[data-theme="dark"] .guest-meeting-card input {
+  color: #f2f7ff;
+  caret-color: #a9ccff;
+}
+
+html[data-theme="dark"] .guest-meeting-card input::placeholder {
+  color: #b7c5d5;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .guest-meeting-card .guest-meeting-intro,
+html[data-theme="dark"] .guest-meeting-card .guest-meeting-feedback {
+  color: #c3cfdd;
+}
+
+html[data-theme="dark"] .guest-meeting-card .guest-join-button,
+html[data-theme="dark"] .guest-meeting-card .guest-join-button:hover {
+  background: linear-gradient(110deg, #173d66 0%, #21487c 52%, #363b79 100%);
+  color: #fff;
+}
