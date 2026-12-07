@@ -190,7 +190,7 @@ $escape = static fn (string $value): string => htmlspecialchars(
         </div>
         <div class="divider" aria-hidden="true">atau daftar dengan email</div>
 
-        <form class="login-form register-form" action="register.php" method="post" data-auth-form>
+        <form class="login-form register-form" action="register.php" method="post" data-auth-form data-region-form>
           <div class="register-fields-grid">
             <div class="register-field register-field-wide">
               <label for="nim">NIM</label>
@@ -221,35 +221,35 @@ $escape = static fn (string $value): string => htmlspecialchars(
 
             <div class="register-field">
               <label for="province">Provinsi</label>
-              <select id="province" name="province_code" data-selected="<?= $escape($form["province_code"]) ?>" required disabled>
+              <select id="province" name="province_code" data-region-select="province" data-selected="<?= $escape($form["province_code"]) ?>" required disabled>
                 <option value="">Memuat provinsi...</option>
               </select>
-              <input type="hidden" id="province-name" name="province_name" value="<?= $escape($form["province_name"]) ?>">
+              <input type="hidden" id="province-name" name="province_name" data-region-name="province" value="<?= $escape($form["province_name"]) ?>">
             </div>
             <div class="register-field">
               <label for="regency">Kabupaten/Kota</label>
-              <select id="regency" name="regency_code" data-selected="<?= $escape($form["regency_code"]) ?>" required disabled>
+              <select id="regency" name="regency_code" data-region-select="regency" data-selected="<?= $escape($form["regency_code"]) ?>" required disabled>
                 <option value="">Pilih provinsi terlebih dahulu</option>
               </select>
-              <input type="hidden" id="regency-name" name="regency_name" value="<?= $escape($form["regency_name"]) ?>">
+              <input type="hidden" id="regency-name" name="regency_name" data-region-name="regency" value="<?= $escape($form["regency_name"]) ?>">
             </div>
             <div class="register-field">
               <label for="district">Kecamatan</label>
-              <select id="district" name="district_code" data-selected="<?= $escape($form["district_code"]) ?>" required disabled>
+              <select id="district" name="district_code" data-region-select="district" data-selected="<?= $escape($form["district_code"]) ?>" required disabled>
                 <option value="">Pilih kabupaten/kota dahulu</option>
               </select>
-              <input type="hidden" id="district-name" name="district_name" value="<?= $escape($form["district_name"]) ?>">
+              <input type="hidden" id="district-name" name="district_name" data-region-name="district" value="<?= $escape($form["district_name"]) ?>">
             </div>
             <div class="register-field">
               <label for="village">Desa/Kelurahan</label>
-              <select id="village" name="village_code" data-selected="<?= $escape($form["village_code"]) ?>" required disabled>
+              <select id="village" name="village_code" data-region-select="village" data-selected="<?= $escape($form["village_code"]) ?>" required disabled>
                 <option value="">Pilih kecamatan dahulu</option>
               </select>
-              <input type="hidden" id="village-name" name="village_name" value="<?= $escape($form["village_name"]) ?>">
+              <input type="hidden" id="village-name" name="village_name" data-region-name="village" value="<?= $escape($form["village_name"]) ?>">
             </div>
           </div>
 
-          <p class="register-error" id="location-error" role="alert" hidden></p>
+          <p class="register-error" id="location-error" data-region-error role="alert" hidden></p>
 
           <div class="register-password-grid">
             <div class="register-field">
@@ -268,7 +268,7 @@ $escape = static fn (string $value): string => htmlspecialchars(
       <?php endif; ?>
     </section>
   </main>
-  <script src="register-wilayah.js?v=5" defer></script>
+  <script src="register-wilayah.js?v=6" defer></script>
   <script src="auth.js?v=4" defer></script>
 </body>
 </html>

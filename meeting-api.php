@@ -648,14 +648,17 @@ try {
         $fullName = trim((string) ($request["full_name"] ?? ""));
         $studyProgram = trim((string) ($request["study_program"] ?? ""));
         $semester = (int) ($request["semester"] ?? 0);
+        $provinceCode = trim((string) ($request["province_code"] ?? ""));
         $provinceName = trim((string) ($request["province_name"] ?? ""));
+        $regencyCode = trim((string) ($request["regency_code"] ?? ""));
         $regencyName = trim((string) ($request["regency_name"] ?? ""));
+        $districtCode = trim((string) ($request["district_code"] ?? ""));
         $districtName = trim((string) ($request["district_name"] ?? ""));
+        $villageCode = trim((string) ($request["village_code"] ?? ""));
         $villageName = trim((string) ($request["village_name"] ?? ""));
 
         $profileStatement = $conn->prepare(
-            "SELECT u.nim, u.email, u.display_name, u.province_name, u.regency_name, u.district_name, u.village_name,
-                    m.full_name, m.study_program, m.semester
+            "SELECT u.nim, m.full_name, m.study_program, m.semester
              FROM users u
              LEFT JOIN mahasiswa m ON m.nim = u.nim
              WHERE u.id = ? LIMIT 1"
@@ -689,10 +692,6 @@ try {
             meetingApiRespond(["error" => "Pilih semester dari 1 sampai 8."], 422);
         }
 
-        $provinceName = $provinceName !== "" ? $provinceName : (string) ($currentProfile["province_name"] ?? "");
-        $regencyName = $regencyName !== "" ? $regencyName : (string) ($currentProfile["regency_name"] ?? "");
-        $districtName = $districtName !== "" ? $districtName : (string) ($currentProfile["district_name"] ?? "");
-        $villageName = $villageName !== "" ? $villageName : (string) ($currentProfile["village_name"] ?? "");
         $fullName = $fullName !== "" ? $fullName : (string) ($currentProfile["full_name"] ?? "");
         if ($fullName === "" || mb_strlen($fullName) > 100) {
             meetingApiRespond(["error" => "Nama lengkap wajib diisi (maksimal 100 karakter)."], 422);
@@ -700,15 +699,27 @@ try {
         if ($studyProgram === "" || mb_strlen($studyProgram) > 100) {
             meetingApiRespond(["error" => "Program studi wajib diisi (maksimal 100 karakter)."], 422);
         }
-        foreach ([
-            "Provinsi" => $provinceName,
-            "Kabupaten/Kota" => $regencyName,
-            "Kecamatan" => $districtName,
-            "Desa/Kelurahan" => $villageName,
-        ] as $locationLabel => $locationValue) {
-            if ($locationValue === "" || mb_strlen($locationValue) > 100) {
+        $locations = [
+            "Provinsi" => [$provinceCode, $provinceName, '/^\d{2}$/'],
+            "Kabupaten/Kota" => [$regencyCode, $regencyName, '/^\d{2}\.\d{2}$/'],
+            "Kecamatan" => [$districtCode, $districtName, '/^\d{2}\.\d{2}\.\d{2}$/'],
+            "Desa/Kelurahan" => [$villageCode, $villageName, '/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/'],
+        ];
+        foreach ($locations as $locationLabel => [$locationCode, $locationValue, $codePattern]) {
+            if (
+                preg_match($codePattern, $locationCode) !== 1
+                || $locationValue === ""
+                || mb_strlen($locationValue) > 100
+            ) {
                 meetingApiRespond(["error" => "{$locationLabel} wajib diisi (maksimal 100 karakter)."], 422);
             }
+        }
+        if (
+            !str_starts_with($regencyCode, $provinceCode . ".")
+            || !str_starts_with($districtCode, $regencyCode . ".")
+            || !str_starts_with($villageCode, $districtCode . ".")
+        ) {
+            meetingApiRespond(["error" => "Pilih susunan wilayah yang sesuai dari provinsi hingga desa/kelurahan."], 422);
         }
         $semesterStartedAt = date("Y-m-d");
 
@@ -728,14 +739,21 @@ try {
         $studentStatement->close();
 
         $updateStatement = $conn->prepare(
-            "UPDATE users SET nim = ?, province_name = ?, regency_name = ?, district_name = ?, village_name = ? WHERE id = ?"
+            "UPDATE users
+             SET nim = ?, province_code = ?, province_name = ?, regency_code = ?, regency_name = ?,
+                 district_code = ?, district_name = ?, village_code = ?, village_name = ?
+             WHERE id = ?"
         );
         $updateStatement->bind_param(
-            "sssssi",
+            "ssssssssi",
             $nim,
+            $provinceCode,
             $provinceName,
+            $regencyCode,
             $regencyName,
+            $districtCode,
             $districtName,
+            $villageCode,
             $villageName,
             $userId
         );

@@ -48,7 +48,9 @@ try {
 $profile = [];
 try {
     $statement = $conn->prepare(
-        "SELECT u.email, u.display_name, u.avatar_path, u.country, u.province_name, u.regency_name, u.district_name, u.village_name,
+        "SELECT u.email, u.display_name, u.avatar_path, u.country,
+                u.province_code, u.province_name, u.regency_code, u.regency_name,
+                u.district_code, u.district_name, u.village_code, u.village_name,
                 u.created_at, u.nim, m.full_name, m.study_program, m.semester,
                 m.semester_started_at, m.created_at AS student_created_at
          FROM users u
@@ -546,7 +548,7 @@ $renderMeetingHistory = static function (array $meetingRows): string {
             </div>
             <p class="profile-completion-list"><?= htmlspecialchars("Belum tersedia: " . implode(", ", $missingProfileFields), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></p>
             <p class="profile-completion-photo">Nama lengkap, NIM, program studi, semester, dan lokasi wajib diisi. Foto profil boleh ditambahkan nanti.</p>
-            <form class="profile-completion-form" data-profile-completion-form>
+            <form class="profile-completion-form" data-profile-completion-form data-region-form>
               <input type="hidden" name="action" value="complete_profile">
               <?php if (trim((string) ($profile["full_name"] ?? "")) === ""): ?>
                 <label for="completion-full-name"><span>Nama lengkap</span><input id="completion-full-name" name="full_name" type="text" maxlength="100" required value="<?= htmlspecialchars((string) ($profile["display_name"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" placeholder="Nama sesuai identitas"></label>
@@ -561,15 +563,20 @@ $renderMeetingHistory = static function (array $meetingRows): string {
                 <label for="completion-semester"><span>Semester</span><select id="completion-semester" name="semester" required><option value="">Pilih semester</option><?php for ($semester = 1; $semester <= 8; $semester++): ?><option value="<?= $semester ?>">Semester <?= $semester ?></option><?php endfor; ?></select></label>
               <?php endif; ?>
               <?php if (
-                trim((string) ($profile["province_name"] ?? "")) === ""
+                trim((string) ($profile["province_code"] ?? "")) === ""
+                || trim((string) ($profile["regency_code"] ?? "")) === ""
+                || trim((string) ($profile["district_code"] ?? "")) === ""
+                || trim((string) ($profile["village_code"] ?? "")) === ""
+                || trim((string) ($profile["province_name"] ?? "")) === ""
                 || trim((string) ($profile["regency_name"] ?? "")) === ""
                 || trim((string) ($profile["district_name"] ?? "")) === ""
                 || trim((string) ($profile["village_name"] ?? "")) === ""
               ): ?>
-                <label for="completion-province"><span>Provinsi</span><input id="completion-province" name="province_name" type="text" maxlength="100" required value="<?= htmlspecialchars((string) ($profile["province_name"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>"></label>
-                <label for="completion-regency"><span>Kabupaten/Kota</span><input id="completion-regency" name="regency_name" type="text" maxlength="100" required value="<?= htmlspecialchars((string) ($profile["regency_name"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>"></label>
-                <label for="completion-district"><span>Kecamatan</span><input id="completion-district" name="district_name" type="text" maxlength="100" required value="<?= htmlspecialchars((string) ($profile["district_name"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>"></label>
-                <label for="completion-village"><span>Desa/Kelurahan</span><input id="completion-village" name="village_name" type="text" maxlength="100" required value="<?= htmlspecialchars((string) ($profile["village_name"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>"></label>
+                <label for="completion-province"><span>Provinsi</span><select id="completion-province" name="province_code" data-region-select="province" data-selected="<?= htmlspecialchars((string) ($profile["province_code"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" required disabled><option value="">Memuat provinsi...</option></select><input type="hidden" name="province_name" data-region-name="province"></label>
+                <label for="completion-regency"><span>Kabupaten/Kota</span><select id="completion-regency" name="regency_code" data-region-select="regency" data-selected="<?= htmlspecialchars((string) ($profile["regency_code"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" required disabled><option value="">Pilih provinsi terlebih dahulu</option></select><input type="hidden" name="regency_name" data-region-name="regency"></label>
+                <label for="completion-district"><span>Kecamatan</span><select id="completion-district" name="district_code" data-region-select="district" data-selected="<?= htmlspecialchars((string) ($profile["district_code"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" required disabled><option value="">Pilih kabupaten/kota dahulu</option></select><input type="hidden" name="district_name" data-region-name="district"></label>
+                <label for="completion-village"><span>Desa/Kelurahan</span><select id="completion-village" name="village_code" data-region-select="village" data-selected="<?= htmlspecialchars((string) ($profile["village_code"] ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" required disabled><option value="">Pilih kecamatan dahulu</option></select><input type="hidden" name="village_name" data-region-name="village"></label>
+                <p class="meeting-form-feedback" data-region-error role="alert" hidden></p>
               <?php endif; ?>
               <?php if ($missingProfileFields !== []): ?>
                 <button class="meeting-action-button" type="submit">Simpan kelengkapan profil</button>
@@ -683,6 +690,7 @@ $renderMeetingHistory = static function (array $meetingRows): string {
 
   </main>
 
+  <script src="register-wilayah.js?v=6" defer></script>
   <script src="dashboard.js?v=11" defer></script>
 </body>
 </html>
