@@ -9283,15 +9283,13 @@ html[data-theme="dark"] .meeting-control-bar button.meeting-start-media.is-start
   color: #b7e5cd;
 }
 
-html[data-theme="light"] body.guest-meeting-body .guest-meeting-card input {
-  color: #172b43 !important;
-  -webkit-text-fill-color: #172b43 !important;
-  caret-color: #245a96;
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card .dashboard-eyebrow {
+  color: #35536f !important;
 }
 
-html[data-theme="light"] body.guest-meeting-body .guest-meeting-card input::placeholder {
-  color: #526273 !important;
-  opacity: 1;
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card .guest-meeting-intro,
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card .guest-meeting-feedback {
+  color: #40556b !important;
 }
 
 html[data-theme="light"] body.guest-meeting-body .guest-meeting-card .guest-join-button,
@@ -9300,23 +9298,76 @@ html[data-theme="light"] body.guest-meeting-body .guest-meeting-card .guest-join
   color: #fff;
 }
 
-html[data-theme="dark"] .guest-meeting-card input {
-  color: #f2f7ff;
-  caret-color: #a9ccff;
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card input,
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card input:focus {
+  background-color: #f8fbff !important;
+  color: #172b43 !important;
+  -webkit-text-fill-color: #172b43 !important;
+  caret-color: #245a96 !important;
 }
 
-html[data-theme="dark"] .guest-meeting-card input::placeholder {
-  color: #b7c5d5;
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card input:autofill,
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card input:-webkit-autofill {
+  color: #172b43 !important;
+  -webkit-text-fill-color: #172b43 !important;
+  caret-color: #245a96 !important;
+  box-shadow: inset 0 0 0 1000px #f8fbff !important;
+}
+
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card input::placeholder {
+  color: #526273 !important;
+  -webkit-text-fill-color: #526273 !important;
   opacity: 1;
 }
 
-html[data-theme="dark"] .guest-meeting-card .guest-meeting-intro,
-html[data-theme="dark"] .guest-meeting-card .guest-meeting-feedback {
-  color: #c3cfdd;
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card .guest-meeting-cancel {
+  background-color: #f3f7fc !important;
+  color: #17324e !important;
 }
 
-html[data-theme="dark"] .guest-meeting-card .guest-join-button,
-html[data-theme="dark"] .guest-meeting-card .guest-join-button:hover {
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card .dashboard-eyebrow {
+  color: #c4dcf5 !important;
+}
+
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card .guest-join-button,
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card .guest-join-button:hover {
   background: linear-gradient(110deg, #173d66 0%, #21487c 52%, #363b79 100%);
   color: #fff;
+}
+
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card .guest-meeting-intro,
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card .guest-meeting-feedback {
+  color: #c3cfdd !important;
+}
+
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card input,
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card input:focus {
+  background-color: #111d2a !important;
+  color: #f2f7ff !important;
+  -webkit-text-fill-color: #f2f7ff !important;
+  caret-color: #a9ccff !important;
+}
+
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card input:autofill,
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card input:-webkit-autofill {
+  color: #f2f7ff !important;
+  -webkit-text-fill-color: #f2f7ff !important;
+  caret-color: #a9ccff !important;
+  box-shadow: inset 0 0 0 1000px #111d2a !important;
+}
+
+body.guest-meeting-body .guest-meeting-card input:focus-visible {
+  outline: 3px solid rgba(83, 145, 216, 0.8);
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card input::placeholder {
+  color: #b7c5d5 !important;
+  -webkit-text-fill-color: #b7c5d5 !important;
+  opacity: 1;
+}
+
+html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card .guest-meeting-cancel {
+  background-color: #172638 !important;
+  color: #f2f7ff !important;
 }
