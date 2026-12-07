@@ -22,7 +22,7 @@ function oauthShowMessage(string $message, bool $isError = true): never
   <meta name="theme-color" content="#344a5f">
   <title>Login sosial | EduStream</title>
   <script src="theme.js?v=1"></script>
-  <link rel="stylesheet" href="taufik.css?v=theme-1">
+  <link rel="stylesheet" href="taufik.css?v=theme-6">
 </head>
 <body>
   <main class="login-page">

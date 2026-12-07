@@ -152,7 +152,7 @@ a {
   width: min(100%, 440px);
   padding: 36px 38px 28px;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--surface);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
   animation: arrive 420ms ease-out both;
@@ -3352,7 +3352,7 @@ a {
   padding: clamp(22px, 3vw, 34px);
   overflow: hidden;
   border: 1px solid #dce5ed;
-  border-radius: 16px;
+  border-radius: 18px;
   background:
     radial-gradient(circle at 90% 10%, rgba(93, 150, 203, 0.16), transparent 28%),
     linear-gradient(120deg, #fff 0%, #f5f8fb 100%);
@@ -7793,4 +7793,1292 @@ html[data-theme="dark"] .register-error {
   border-color: rgba(255, 155, 155, 0.28);
   background: rgba(92, 42, 46, 0.62);
   color: #ffd1d1;
+}
+
+/* Shared iOS-inspired glass surfaces across every page. */
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ios-glass: rgba(255, 255, 255, 0.64);
+  --ios-glass-strong: rgba(255, 255, 255, 0.78);
+  --ios-glass-border: rgba(255, 255, 255, 0.78);
+  --ios-glass-line: rgba(130, 157, 184, 0.22);
+  --ios-glass-shadow: 0 24px 70px rgba(45, 70, 100, 0.13), inset 0 1px rgba(255, 255, 255, 0.82);
+  --ios-glass-control: rgba(255, 255, 255, 0.58);
+  --ios-glass-focus: rgba(66, 133, 216, 0.18);
+}
+
+html[data-theme="dark"] {
+  --ios-glass: rgba(22, 35, 50, 0.68);
+  --ios-glass-strong: rgba(25, 41, 58, 0.84);
+  --ios-glass-border: rgba(204, 225, 247, 0.19);
+  --ios-glass-line: rgba(204, 225, 247, 0.13);
+  --ios-glass-shadow: 0 26px 72px rgba(0, 0, 0, 0.28), inset 0 1px rgba(255, 255, 255, 0.09);
+  --ios-glass-control: rgba(9, 19, 30, 0.48);
+  --ios-glass-focus: rgba(120, 177, 245, 0.25);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 8% 8%, rgba(114, 173, 235, 0.2), transparent 34%),
+    radial-gradient(ellipse at 92% 78%, rgba(131, 119, 217, 0.14), transparent 33%),
+    linear-gradient(145deg, #eef4fa, #e6eef7 56%, #f1f5fa);
+  background-attachment: fixed;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .dashboard-body {
+  background:
+    radial-gradient(ellipse at 8% 8%, rgba(69, 126, 190, 0.24), transparent 35%),
+    radial-gradient(ellipse at 92% 78%, rgba(109, 94, 182, 0.2), transparent 34%),
+    linear-gradient(145deg, #101923, #142131 58%, #101923);
+  background-attachment: fixed;
+}
+
+.home-header,
+.site-header,
+.register-header,
+.meeting-setup-header,
+.meeting-room-header,
+.dashboard-body .dashboard-sidebar,
+.login-card,
+.register-intro,
+.register-card,
+.guest-meeting-card,
+.meeting-preview,
+.meeting-setup-preview-panel,
+.meeting-setup-settings,
+.meeting-stage-panel,
+.meeting-participants-panel,
+.meeting-invite-card,
+.meeting-guest-lobby,
+.meeting-video-empty,
+.meeting-control-bar,
+.meeting-toolbar,
+.meeting-controls,
+.dashboard-body .dashboard-header,
+.dashboard-body .overview-card,
+.dashboard-body .dashboard-library,
+.dashboard-body .dashboard-side-panel,
+.dashboard-body .dashboard-analytics-panel,
+.dashboard-body .dashboard-profile-panel,
+.dashboard-body .meeting-settings-card,
+.dashboard-body .meeting-action-card,
+.dashboard-body .daily-activity-card,
+.dashboard-body .meeting-history-card,
+.dashboard-body .profile-completion-card,
+.dashboard-body .profile-edit-form,
+.dashboard-body .profile-identity,
+.dashboard-body .dashboard-sidebar-note,
+.dashboard-body .character-card,
+.dashboard-body .character-empty,
+.dashboard-body .analytics-period,
+.dashboard-body .viral-character-card {
+  border-color: var(--ios-glass-border);
+  background-color: var(--ios-glass);
+  box-shadow: var(--ios-glass-shadow);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+}
+
+.home-header,
+.site-header,
+.register-header,
+.meeting-setup-header,
+.meeting-room-header {
+  border-bottom-color: var(--ios-glass-line);
+  background-color: var(--ios-glass-strong);
+}
+
+.dashboard-body .dashboard-sidebar {
+  border-right-color: var(--ios-glass-line);
+  background-color: var(--ios-glass-strong);
+}
+
+.dashboard-body .dashboard-header {
+  border: 1px solid var(--ios-glass-border);
+  border-radius: 20px;
+  background-color: var(--ios-glass);
+  padding: 14px 18px;
+}
+
+.dashboard-body .meeting-home-panel {
+  border: 1px solid rgba(255, 255, 255, 0.27);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 82% 10%, rgba(121, 177, 238, 0.3), transparent 35%),
+    linear-gradient(125deg, rgba(42, 73, 104, 0.96), rgba(32, 54, 80, 0.91));
+  box-shadow: 0 24px 58px rgba(36, 68, 102, 0.2), inset 0 1px rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+
+.dashboard-body .profile-completion-card,
+.dashboard-body .profile-edit-form,
+.dashboard-body .profile-identity,
+.dashboard-body .dashboard-sidebar-note,
+.dashboard-body .character-card,
+.dashboard-body .character-empty,
+.dashboard-body .analytics-period,
+.dashboard-body .viral-character-card,
+.meeting-guest-lobby,
+.guest-meeting-card .guest-meeting-info {
+  border-color: var(--ios-glass-line);
+  background-color: var(--ios-glass-control);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+}
+
+.login-form input,
+.login-form select,
+.register-form .register-field input,
+.register-form .register-field select,
+.guest-meeting-card input,
+.meeting-device-field select,
+.meeting-noise-mode select,
+.dashboard-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dashboard-body textarea,
+.dashboard-body select,
+.character-search input,
+.theme-setting-field select {
+  border-color: var(--ios-glass-line);
+  border-radius: 13px;
+  background-color: var(--ios-glass-control);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.login-form input:focus,
+.login-form select:focus,
+.register-form .register-field input:focus,
+.register-form .register-field select:focus,
+.guest-meeting-card input:focus,
+.meeting-device-field select:focus,
+.dashboard-body input:focus-visible,
+.dashboard-body textarea:focus-visible,
+.dashboard-body select:focus-visible {
+  border-color: rgba(83, 145, 216, 0.76);
+  box-shadow: 0 0 0 4px var(--ios-glass-focus), inset 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.header-link,
+.theme-toggle,
+.dashboard-body .dashboard-nav-link,
+.dashboard-body .meeting-home-secondary,
+.dashboard-body .side-panel-button,
+.meeting-secondary,
+.meeting-setup-footer > a,
+.meeting-copy-invite,
+.meeting-control-bar button:not(.meeting-leave-control),
+.meeting-control-settings,
+.meeting-participant-item,
+.meeting-invite-card button,
+.meeting-guest-lobby button,
+.meeting-device-toggle,
+.meeting-setup-preview-actions button,
+.guest-meeting-cancel {
+  border: 1px solid var(--ios-glass-border);
+  border-radius: 999px;
+  background: var(--ios-glass-control);
+  box-shadow: 0 8px 22px rgba(35, 63, 94, 0.08), inset 0 1px rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+.submit-button,
+.home-signup-link,
+.meeting-primary,
+.dashboard-body .meeting-action-button,
+.dashboard-body .dashboard-create-button,
+.meeting-setup-footer .meeting-action-button,
+.guest-meeting-card .guest-join-button {
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4a8fe0, #3674c6 58%, #536fc8);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(61, 119, 194, 0.24), inset 0 1px rgba(255, 255, 255, 0.28);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.submit-button:hover,
+.home-signup-link:hover,
+.meeting-primary:hover,
+.dashboard-body .meeting-action-button:hover,
+.dashboard-body .dashboard-create-button:hover,
+.meeting-setup-footer .meeting-action-button:hover,
+.guest-meeting-card .guest-join-button:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 14px 30px rgba(61, 119, 194, 0.3), inset 0 1px rgba(255, 255, 255, 0.34);
+  transform: translateY(-1px);
+}
+
+.meeting-leave-control,
+.meeting-end {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(128, 48, 59, 0.22), inset 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.meeting-person,
+.meeting-video-tile,
+.meeting-video-empty,
+.meeting-setup-preview {
+  border-radius: 20px;
+}
+
+.meeting-video-tile {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), inset 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.theme-toggle {
+  border-color: var(--ios-glass-border);
+  background: var(--ios-glass-strong);
+  box-shadow: 0 8px 24px rgba(35, 63, 94, 0.1), inset 0 1px rgba(255, 255, 255, 0.42);
+}
+
+html[data-theme="dark"] .home-header,
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .register-header,
+html[data-theme="dark"] .meeting-setup-header,
+html[data-theme="dark"] .meeting-room-header,
+html[data-theme="dark"] .dashboard-body .dashboard-sidebar,
+html[data-theme="dark"] .login-card,
+html[data-theme="dark"] .register-intro,
+html[data-theme="dark"] .register-card,
+html[data-theme="dark"] .guest-meeting-card,
+html[data-theme="dark"] .meeting-preview,
+html[data-theme="dark"] .meeting-setup-preview-panel,
+html[data-theme="dark"] .meeting-setup-settings,
+html[data-theme="dark"] .meeting-stage-panel,
+html[data-theme="dark"] .meeting-participants-panel,
+html[data-theme="dark"] .meeting-invite-card,
+html[data-theme="dark"] .meeting-guest-lobby,
+html[data-theme="dark"] .meeting-video-empty,
+html[data-theme="dark"] .meeting-control-bar,
+html[data-theme="dark"] .meeting-toolbar,
+html[data-theme="dark"] .meeting-controls,
+html[data-theme="dark"] .dashboard-body .dashboard-header,
+html[data-theme="dark"] .dashboard-body .overview-card,
+html[data-theme="dark"] .dashboard-body .dashboard-library,
+html[data-theme="dark"] .dashboard-body .dashboard-side-panel,
+html[data-theme="dark"] .dashboard-body .dashboard-analytics-panel,
+html[data-theme="dark"] .dashboard-body .dashboard-profile-panel,
+html[data-theme="dark"] .dashboard-body .meeting-settings-card,
+html[data-theme="dark"] .dashboard-body .meeting-action-card,
+html[data-theme="dark"] .dashboard-body .daily-activity-card,
+html[data-theme="dark"] .dashboard-body .meeting-history-card {
+  border-color: var(--ios-glass-border);
+  background-color: var(--ios-glass);
+  box-shadow: var(--ios-glass-shadow);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+
+html[data-theme="dark"] .home-header,
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .register-header,
+html[data-theme="dark"] .meeting-setup-header,
+html[data-theme="dark"] .meeting-room-header,
+html[data-theme="dark"] .dashboard-body .dashboard-sidebar {
+  background-color: var(--ios-glass-strong);
+}
+
+html[data-theme="dark"] .dashboard-body .dashboard-header {
+  border: 1px solid var(--ios-glass-border);
+}
+
+html[data-theme="dark"] .dashboard-body .profile-completion-card,
+html[data-theme="dark"] .dashboard-body .profile-edit-form,
+html[data-theme="dark"] .dashboard-body .profile-identity,
+html[data-theme="dark"] .dashboard-body .dashboard-sidebar-note,
+html[data-theme="dark"] .dashboard-body .character-card,
+html[data-theme="dark"] .dashboard-body .character-empty,
+html[data-theme="dark"] .dashboard-body .analytics-period,
+html[data-theme="dark"] .dashboard-body .viral-character-card,
+html[data-theme="dark"] .meeting-guest-lobby,
+html[data-theme="dark"] .guest-meeting-card .guest-meeting-info {
+  border-color: var(--ios-glass-line);
+  background-color: var(--ios-glass-control);
+}
+
+html[data-theme="dark"] .login-form input,
+html[data-theme="dark"] .login-form select,
+html[data-theme="dark"] .register-form .register-field input,
+html[data-theme="dark"] .register-form .register-field select,
+html[data-theme="dark"] .guest-meeting-card input,
+html[data-theme="dark"] .meeting-device-field select,
+html[data-theme="dark"] .meeting-noise-mode select,
+html[data-theme="dark"] .dashboard-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="dark"] .dashboard-body textarea,
+html[data-theme="dark"] .dashboard-body select,
+html[data-theme="dark"] .character-search input,
+html[data-theme="dark"] .theme-setting-field select {
+  border-color: var(--ios-glass-line);
+  background-color: var(--ios-glass-control);
+  color: #edf5fd;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .header-link,
+html[data-theme="dark"] .theme-toggle,
+html[data-theme="dark"] .dashboard-body .dashboard-nav-link,
+html[data-theme="dark"] .dashboard-body .meeting-home-secondary,
+html[data-theme="dark"] .dashboard-body .side-panel-button,
+html[data-theme="dark"] .meeting-secondary,
+html[data-theme="dark"] .meeting-setup-footer > a,
+html[data-theme="dark"] .meeting-copy-invite,
+html[data-theme="dark"] .meeting-control-bar button:not(.meeting-leave-control),
+html[data-theme="dark"] .meeting-control-settings,
+html[data-theme="dark"] .meeting-participant-item,
+html[data-theme="dark"] .meeting-invite-card button,
+html[data-theme="dark"] .meeting-guest-lobby button,
+html[data-theme="dark"] .meeting-device-toggle,
+html[data-theme="dark"] .meeting-setup-preview-actions button,
+html[data-theme="dark"] .guest-meeting-cancel {
+  border-color: var(--ios-glass-border);
+  background: var(--ios-glass-control);
+  color: #edf5fd;
+}
+
+html[data-theme="dark"] .dashboard-body .profile-completion-form label,
+html[data-theme="dark"] .dashboard-body .profile-edit-form label,
+html[data-theme="dark"] .dashboard-body .profile-identity strong,
+html[data-theme="dark"] .register-kicker,
+html[data-theme="dark"] .register-benefits,
+html[data-theme="dark"] .register-benefits p,
+html[data-theme="dark"] .register-login-link strong,
+html[data-theme="dark"] .guest-meeting-card label,
+html[data-theme="dark"] .guest-meeting-card h1 {
+  color: #dce9f7;
+}
+
+html[data-theme="dark"] .register-intro h1 span,
+html[data-theme="dark"] .register-kicker,
+html[data-theme="dark"] .register-form-kicker {
+  color: #a9ccff;
+}
+
+html[data-theme="dark"] .login-page {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(86, 145, 210, 0.18), transparent 25%),
+    linear-gradient(145deg, rgba(16, 25, 35, 0.82), rgba(20, 33, 49, 0.7));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submit-button,
+  .home-signup-link,
+  .meeting-primary,
+  .dashboard-body .meeting-action-button,
+  .dashboard-body .dashboard-create-button,
+  .meeting-setup-footer .meeting-action-button,
+  .guest-meeting-card .guest-join-button {
+    transition: none;
+  }
+}
+
+/* Keep native choice controls readable while giving the controls a frosted-glass surface. */
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(119, 177, 235, 0.3), transparent 34%),
+    radial-gradient(ellipse at 78% 68%, rgba(157, 145, 226, 0.23), transparent 36%),
+    radial-gradient(ellipse at 48% 96%, rgba(120, 203, 189, 0.16), transparent 32%);
+  content: "";
+  filter: blur(82px);
+  opacity: 0.9;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+html[data-theme="dark"] body::before {
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(67, 130, 200, 0.3), transparent 36%),
+    radial-gradient(ellipse at 78% 68%, rgba(111, 92, 192, 0.24), transparent 38%),
+    radial-gradient(ellipse at 48% 96%, rgba(63, 154, 152, 0.14), transparent 34%);
+  filter: blur(96px);
+  opacity: 0.82;
+}
+
+.home-header,
+.site-header,
+.register-header,
+.meeting-setup-header,
+.meeting-room-header,
+.dashboard-body .dashboard-sidebar,
+.login-card,
+.register-intro,
+.register-card,
+.guest-meeting-card,
+.meeting-preview,
+.meeting-setup-preview-panel,
+.meeting-setup-settings,
+.meeting-stage-panel,
+.meeting-participants-panel,
+.meeting-invite-card,
+.meeting-guest-lobby,
+.meeting-video-empty,
+.meeting-control-bar,
+.meeting-toolbar,
+.meeting-controls,
+.dashboard-body .dashboard-header,
+.dashboard-body .overview-card,
+.dashboard-body .dashboard-library,
+.dashboard-body .dashboard-side-panel,
+.dashboard-body .dashboard-analytics-panel,
+.dashboard-body .dashboard-profile-panel,
+.dashboard-body .meeting-settings-card,
+.dashboard-body .meeting-action-card,
+.dashboard-body .daily-activity-card,
+.dashboard-body .meeting-history-card,
+.dashboard-body .profile-completion-card,
+.dashboard-body .profile-edit-form,
+.dashboard-body .profile-identity,
+.dashboard-body .dashboard-sidebar-note,
+.dashboard-body .character-card,
+.dashboard-body .character-empty,
+.dashboard-body .analytics-period,
+.dashboard-body .viral-character-card {
+  backdrop-filter: blur(34px) saturate(165%);
+  -webkit-backdrop-filter: blur(34px) saturate(165%);
+}
+
+.dashboard-body .profile-completion-card,
+.dashboard-body .profile-edit-form,
+.dashboard-body .profile-identity,
+.dashboard-body .dashboard-sidebar-note,
+.dashboard-body .character-card,
+.dashboard-body .character-empty,
+.dashboard-body .analytics-period,
+.dashboard-body .viral-character-card,
+.meeting-guest-lobby,
+.guest-meeting-card .guest-meeting-info {
+  backdrop-filter: blur(26px) saturate(155%);
+  -webkit-backdrop-filter: blur(26px) saturate(155%);
+}
+
+select,
+.login-form select,
+.register-form .register-field select,
+.profile-completion-form select,
+.meeting-device-field select,
+.meeting-noise-mode select,
+.theme-setting-field select,
+.dashboard-body select {
+  min-height: 42px;
+  border: 1px solid var(--ios-glass-line);
+  border-radius: 14px;
+  background-color: var(--ios-glass-control);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.34),
+    0 8px 22px rgba(35, 63, 94, 0.07);
+  color: #23384d;
+  color-scheme: light;
+  cursor: pointer;
+  font-weight: 600;
+  backdrop-filter: blur(25px) saturate(155%);
+  -webkit-backdrop-filter: blur(25px) saturate(155%);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+select option,
+select optgroup {
+  background-color: #f5f9fe;
+  color: #1d3045;
+  font-weight: 600;
+}
+
+select option:checked {
+  background: #3478c8 linear-gradient(0deg, #3478c8 0%, #3478c8 100%);
+  color: #fff;
+}
+
+select:hover:not(:disabled) {
+  border-color: rgba(73, 132, 197, 0.5);
+  background-color: var(--ios-glass-strong);
+}
+
+select:focus-visible {
+  border-color: rgba(67, 132, 205, 0.78);
+  box-shadow: 0 0 0 4px var(--ios-glass-focus), inset 0 1px rgba(255, 255, 255, 0.34);
+  outline: none;
+}
+
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+
+.radio-option,
+.dashboard-body .meeting-action-card form .meeting-admission-option {
+  border-color: var(--ios-glass-line);
+  background: var(--ios-glass-control);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.24), 0 8px 22px rgba(35, 63, 94, 0.06);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+
+html[data-theme="dark"] select,
+html[data-theme="dark"] .login-form select,
+html[data-theme="dark"] .register-form .register-field select,
+html[data-theme="dark"] .profile-completion-form select,
+html[data-theme="dark"] .meeting-device-field select,
+html[data-theme="dark"] .meeting-noise-mode select,
+html[data-theme="dark"] .theme-setting-field select,
+html[data-theme="dark"] .dashboard-body select {
+  border-color: rgba(205, 225, 246, 0.24);
+  background-color: rgba(11, 23, 36, 0.68);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.12),
+    0 8px 22px rgba(0, 0, 0, 0.14);
+  color: #f2f7ff;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] select option,
+html[data-theme="dark"] select optgroup {
+  background-color: #17283b;
+  color: #edf5ff;
+}
+
+html[data-theme="dark"] select option:checked {
+  background: #397fce linear-gradient(0deg, #397fce 0%, #397fce 100%);
+  color: #fff;
+}
+
+html[data-theme="dark"] select:hover:not(:disabled) {
+  border-color: rgba(151, 194, 242, 0.52);
+  background-color: rgba(23, 42, 62, 0.84);
+}
+
+@supports (appearance: base-select) {
+  select {
+    appearance: base-select;
+  }
+
+  select::picker(select) {
+    appearance: base-select;
+    overflow: auto;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 18px;
+    padding: 6px;
+    background: rgba(246, 249, 253, 0.76);
+    box-shadow: 0 18px 48px rgba(18, 35, 54, 0.2), inset 0 1px rgba(255, 255, 255, 0.68);
+    color: #23384d;
+    backdrop-filter: blur(25px) saturate(165%);
+    -webkit-backdrop-filter: blur(25px) saturate(165%);
+  }
+
+  select option {
+    border-radius: 10px;
+    padding: 8px 12px;
+    background: transparent;
+    color: inherit;
+  }
+
+  select option:hover,
+  select option:focus {
+    background: rgba(78, 137, 199, 0.16);
+  }
+
+  select option:checked {
+    background: rgba(61, 128, 202, 0.82);
+    color: #fff;
+  }
+
+  html[data-theme="dark"] select::picker(select) {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(35, 36, 38, 0.76);
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.12);
+    color: #edf5fd;
+  }
+
+  html[data-theme="dark"] select option {
+    background: transparent;
+    color: inherit;
+  }
+
+  html[data-theme="dark"] select option:hover,
+  html[data-theme="dark"] select option:focus {
+    background: rgba(176, 205, 239, 0.16);
+  }
+
+  html[data-theme="dark"] select option:checked {
+    background: rgba(111, 160, 216, 0.74);
+    color: #fff;
+  }
+}
+
+html[data-theme="dark"] .radio-option,
+html[data-theme="dark"] .dashboard-body .meeting-action-card form .meeting-admission-option {
+  border-color: var(--ios-glass-line);
+  background: var(--ios-glass-control);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1), 0 8px 22px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  select {
+    transition: none;
+  }
+}
+
+/* Smoked-glass treatment inspired by the supplied dark glass reference. */
+html[data-theme="dark"] {
+  --ios-glass: rgba(36, 36, 37, 0.46);
+  --ios-glass-strong: rgba(31, 31, 32, 0.66);
+  --ios-glass-border: rgba(255, 255, 255, 0.2);
+  --ios-glass-line: rgba(255, 255, 255, 0.13);
+  --ios-glass-shadow: 0 28px 80px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.14);
+  --ios-glass-control: rgba(16, 17, 18, 0.5);
+  --ios-glass-focus: rgba(166, 205, 255, 0.23);
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] body.register-body,
+html[data-theme="dark"] .dashboard-body {
+  background:
+    radial-gradient(ellipse at 14% 18%, rgba(147, 164, 183, 0.1), transparent 30%),
+    radial-gradient(ellipse at 82% 67%, rgba(105, 121, 142, 0.12), transparent 32%),
+    radial-gradient(ellipse at 48% 104%, rgba(190, 174, 143, 0.08), transparent 34%),
+    #101112;
+  background-attachment: fixed;
+}
+
+html[data-theme="dark"] body::before {
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 16% 26%, rgba(225, 233, 241, 0.24), transparent 16%),
+    radial-gradient(ellipse at 80% 56%, rgba(204, 221, 239, 0.2), transparent 20%),
+    radial-gradient(ellipse at 54% 92%, rgba(236, 222, 190, 0.14), transparent 19%),
+    radial-gradient(ellipse at 94% 18%, rgba(142, 171, 209, 0.15), transparent 18%);
+  filter: blur(88px);
+  opacity: 0.78;
+}
+
+html[data-theme="dark"] body::after {
+  position: fixed;
+  z-index: 0;
+  right: 7%;
+  bottom: -180px;
+  width: min(390px, 42vw);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.78), transparent 1.4%),
+    radial-gradient(circle at 35% 31%, rgba(195, 216, 236, 0.38), transparent 18%),
+    radial-gradient(ellipse at 50% 50%, transparent 0 53%, rgba(231, 240, 249, 0.12) 55%, rgba(255, 255, 255, 0.72) 57%, rgba(119, 159, 197, 0.28) 59%, transparent 64%);
+  box-shadow:
+    inset 0 0 26px rgba(255, 255, 255, 0.17),
+    0 0 48px rgba(203, 221, 239, 0.14);
+  content: "";
+  filter: blur(2px);
+  opacity: 0.48;
+  pointer-events: none;
+  transform: rotate(-24deg);
+}
+
+html[data-theme="dark"] body > header,
+html[data-theme="dark"] body > main,
+html[data-theme="dark"] body > aside {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="dark"] body > header.meeting-room-header {
+  position: sticky;
+}
+
+html[data-theme="dark"] body > aside.dashboard-sidebar {
+  position: sticky;
+}
+
+html[data-theme="dark"] .home-header,
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .register-header,
+html[data-theme="dark"] .meeting-setup-header,
+html[data-theme="dark"] .meeting-room-header,
+html[data-theme="dark"] .dashboard-body .dashboard-sidebar,
+html[data-theme="dark"] .login-card,
+html[data-theme="dark"] .register-intro,
+html[data-theme="dark"] .register-card,
+html[data-theme="dark"] .guest-meeting-card,
+html[data-theme="dark"] .meeting-preview,
+html[data-theme="dark"] .meeting-setup-preview-panel,
+html[data-theme="dark"] .meeting-setup-settings,
+html[data-theme="dark"] .meeting-stage-panel,
+html[data-theme="dark"] .meeting-participants-panel,
+html[data-theme="dark"] .meeting-invite-card,
+html[data-theme="dark"] .meeting-guest-lobby,
+html[data-theme="dark"] .meeting-video-empty,
+html[data-theme="dark"] .meeting-control-bar,
+html[data-theme="dark"] .meeting-toolbar,
+html[data-theme="dark"] .meeting-controls,
+html[data-theme="dark"] .dashboard-body .dashboard-header,
+html[data-theme="dark"] .dashboard-body .overview-card,
+html[data-theme="dark"] .dashboard-body .dashboard-library,
+html[data-theme="dark"] .dashboard-body .dashboard-side-panel,
+html[data-theme="dark"] .dashboard-body .dashboard-analytics-panel,
+html[data-theme="dark"] .dashboard-body .dashboard-profile-panel,
+html[data-theme="dark"] .dashboard-body .meeting-settings-card,
+html[data-theme="dark"] .dashboard-body .meeting-action-card,
+html[data-theme="dark"] .dashboard-body .daily-activity-card,
+html[data-theme="dark"] .dashboard-body .meeting-history-card {
+  border-color: rgba(255, 255, 255, 0.19);
+  background-color: rgba(34, 35, 36, 0.44);
+  box-shadow: var(--ios-glass-shadow);
+  backdrop-filter: blur(38px) saturate(145%);
+  -webkit-backdrop-filter: blur(38px) saturate(145%);
+}
+
+html[data-theme="dark"] .home-header,
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .register-header,
+html[data-theme="dark"] .meeting-setup-header,
+html[data-theme="dark"] .meeting-room-header,
+html[data-theme="dark"] .dashboard-body .dashboard-sidebar {
+  background-color: rgba(27, 28, 29, 0.62);
+}
+
+html[data-theme="dark"] .dashboard-body .meeting-home-panel {
+  border-color: rgba(255, 255, 255, 0.19);
+  background:
+    radial-gradient(ellipse at 82% 8%, rgba(195, 214, 233, 0.15), transparent 38%),
+    linear-gradient(125deg, rgba(47, 49, 51, 0.76), rgba(25, 27, 29, 0.58));
+  box-shadow: var(--ios-glass-shadow);
+  backdrop-filter: blur(36px) saturate(145%);
+  -webkit-backdrop-filter: blur(36px) saturate(145%);
+}
+
+html[data-theme="dark"] .dashboard-body .profile-completion-card,
+html[data-theme="dark"] .dashboard-body .profile-edit-form,
+html[data-theme="dark"] .dashboard-body .profile-identity,
+html[data-theme="dark"] .dashboard-body .dashboard-sidebar-note,
+html[data-theme="dark"] .dashboard-body .character-card,
+html[data-theme="dark"] .dashboard-body .character-empty,
+html[data-theme="dark"] .dashboard-body .analytics-period,
+html[data-theme="dark"] .dashboard-body .viral-character-card,
+html[data-theme="dark"] .meeting-guest-lobby,
+html[data-theme="dark"] .guest-meeting-card .guest-meeting-info {
+  border-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(18, 19, 20, 0.42);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(30px) saturate(145%);
+  -webkit-backdrop-filter: blur(30px) saturate(145%);
+}
+
+html[data-theme="dark"] .login-page {
+  background: transparent;
+}
+
+html[data-theme="dark"] .meeting-hero {
+  background:
+    radial-gradient(ellipse at 78% 24%, rgba(211, 224, 238, 0.1), transparent 28%),
+    linear-gradient(145deg, rgba(17, 18, 19, 0.42), rgba(16, 17, 18, 0.2));
+}
+
+html[data-theme="dark"] .meeting-preview,
+html[data-theme="dark"] .meeting-stage-panel,
+html[data-theme="dark"] .meeting-participants-panel,
+html[data-theme="dark"] .meeting-setup-preview-panel,
+html[data-theme="dark"] .meeting-setup-settings,
+html[data-theme="dark"] .guest-meeting-card,
+html[data-theme="dark"] .login-card,
+html[data-theme="dark"] .register-card,
+html[data-theme="dark"] .register-intro {
+  position: relative;
+  overflow: hidden;
+}
+
+html[data-theme="dark"] .meeting-preview::before,
+html[data-theme="dark"] .meeting-stage-panel::before,
+html[data-theme="dark"] .meeting-participants-panel::before,
+html[data-theme="dark"] .meeting-setup-preview-panel::before,
+html[data-theme="dark"] .meeting-setup-settings::before,
+html[data-theme="dark"] .guest-meeting-card::before,
+html[data-theme="dark"] .login-card::before,
+html[data-theme="dark"] .register-card::before,
+html[data-theme="dark"] .register-intro::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.62), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .meeting-preview > *,
+html[data-theme="dark"] .meeting-stage-panel > *,
+html[data-theme="dark"] .meeting-participants-panel > *,
+html[data-theme="dark"] .meeting-setup-preview-panel > *,
+html[data-theme="dark"] .meeting-setup-settings > *,
+html[data-theme="dark"] .guest-meeting-card > *,
+html[data-theme="dark"] .login-card > *,
+html[data-theme="dark"] .register-card > *,
+html[data-theme="dark"] .register-intro > * {
+  position: relative;
+  z-index: 1;
+}
+
+.register-field label {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.register-form .register-field select {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  min-height: 46px;
+  padding-inline: 14px 40px;
+  border-radius: 18px;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: start;
+}
+
+select {
+  border-radius: 18px;
+  line-height: 1.4;
+}
+
+@supports (appearance: base-select) {
+  select {
+    align-items: center;
+  }
+
+  select::picker-icon {
+    margin-inline-start: 10px;
+    color: currentColor;
+    opacity: 0.72;
+    transition: transform 160ms ease, opacity 160ms ease;
+  }
+
+  select:open::picker-icon {
+    opacity: 1;
+    transform: rotate(180deg);
+  }
+
+  select::picker(select) {
+    appearance: base-select;
+    border-radius: 18px;
+    background-clip: padding-box;
+    clip-path: inset(0 round 18px);
+    backdrop-filter: blur(25px) saturate(165%);
+    -webkit-backdrop-filter: blur(25px) saturate(165%);
+  }
+}
+
+html[data-theme="dark"] .register-field label {
+  color: #e3eaf2;
+}
+
+html[data-theme="dark"] select,
+html[data-theme="dark"] .login-form select,
+html[data-theme="dark"] .register-form .register-field select,
+html[data-theme="dark"] .profile-completion-form select,
+html[data-theme="dark"] .meeting-device-field select,
+html[data-theme="dark"] .meeting-noise-mode select,
+html[data-theme="dark"] .theme-setting-field select,
+html[data-theme="dark"] .dashboard-body select {
+  border-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(36, 36, 37, 0.54);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.11),
+    0 8px 22px rgba(0, 0, 0, 0.2);
+  color: #edf2f8;
+  backdrop-filter: blur(25px) saturate(150%);
+  -webkit-backdrop-filter: blur(25px) saturate(150%);
+}
+
+html[data-theme="dark"] select:disabled,
+html[data-theme="dark"] .register-form .register-field select:disabled {
+  border-color: rgba(255, 255, 255, 0.13);
+  background-color: rgba(36, 36, 37, 0.36);
+  color: rgba(237, 242, 248, 0.76);
+  opacity: 1;
+}
+
+html[data-theme="dark"] select:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.32);
+  background-color: rgba(48, 49, 50, 0.68);
+}
+
+:root {
+  --ui-glass-blur: 25px;
+  --ui-glass-surface: rgba(255, 255, 255, 0.48);
+  --ui-glass-surface-strong: rgba(255, 255, 255, 0.64);
+  --ui-glass-control: rgba(255, 255, 255, 0.4);
+  --ui-glass-border: rgba(255, 255, 255, 0.62);
+  --ui-glass-shadow: 0 20px 56px rgba(37, 61, 88, 0.12), inset 0 1px rgba(255, 255, 255, 0.48);
+}
+
+html[data-theme="dark"] {
+  --ui-glass-surface: rgba(35, 36, 38, 0.48);
+  --ui-glass-surface-strong: rgba(30, 31, 33, 0.62);
+  --ui-glass-control: rgba(17, 18, 19, 0.48);
+  --ui-glass-border: rgba(255, 255, 255, 0.18);
+  --ui-glass-shadow: 0 24px 64px rgba(0, 0, 0, 0.34), inset 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.home-header,
+.site-header,
+.register-header,
+.meeting-setup-header,
+.meeting-room-header,
+.dashboard-body .dashboard-sidebar,
+.login-card,
+.register-intro,
+.register-card,
+.register-meeting-art,
+.guest-meeting-card,
+.account-security-card,
+.meeting-preview,
+.meeting-setup-preview-panel,
+.meeting-setup-settings,
+.meeting-stage-panel,
+.meeting-participants-panel,
+.meeting-invite-card,
+.meeting-guest-lobby,
+.meeting-video-empty,
+.meeting-control-bar,
+.meeting-toolbar,
+.meeting-controls,
+.dashboard-body .dashboard-header,
+.dashboard-body .meeting-home-panel,
+.dashboard-body .overview-card,
+.dashboard-body .dashboard-library,
+.dashboard-body .dashboard-side-panel,
+.dashboard-body .dashboard-analytics-panel,
+.dashboard-body .dashboard-profile-panel,
+.dashboard-body .meeting-settings-card,
+.dashboard-body .meeting-action-card,
+.dashboard-body .daily-activity-card,
+.dashboard-body .meeting-history-card,
+.dashboard-body .profile-completion-card,
+.dashboard-body .profile-edit-form,
+.dashboard-body .profile-identity,
+.dashboard-body .dashboard-sidebar-note,
+.dashboard-body .character-card,
+.dashboard-body .character-empty,
+.dashboard-body .analytics-period,
+.dashboard-body .viral-character-card,
+.dashboard-body .chat-statistics-panel,
+.profile-avatar-menu,
+.meeting-setup-preview,
+.radio-option,
+.dashboard-body .meeting-action-card form .meeting-admission-option {
+  border-color: var(--ui-glass-border);
+  background-color: var(--ui-glass-surface);
+  box-shadow: var(--ui-glass-shadow);
+  backdrop-filter: blur(var(--ui-glass-blur)) saturate(155%);
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(155%);
+}
+
+.dashboard-body .meeting-home-panel {
+  background:
+    radial-gradient(ellipse at 82% 10%, rgba(121, 177, 238, 0.2), transparent 35%),
+    linear-gradient(125deg, rgba(42, 73, 104, 0.62), rgba(32, 54, 80, 0.52));
+}
+
+.home-header,
+.site-header,
+.register-header,
+.meeting-setup-header,
+.meeting-room-header,
+.dashboard-body .dashboard-sidebar {
+  background-color: var(--ui-glass-surface-strong);
+}
+
+.dashboard-body .profile-completion-card,
+.dashboard-body .profile-edit-form,
+.dashboard-body .profile-identity,
+.dashboard-body .dashboard-sidebar-note,
+.dashboard-body .character-empty,
+.dashboard-body .analytics-period,
+.dashboard-body .viral-character-card,
+.meeting-guest-lobby,
+.guest-meeting-card .guest-meeting-info,
+.register-form .register-field input,
+.register-form select,
+.login-form input,
+.login-form select,
+.guest-meeting-card input,
+.profile-completion-form input,
+.profile-completion-form select,
+.dashboard-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dashboard-body textarea,
+.dashboard-body select,
+.meeting-device-field select,
+.meeting-noise-mode select,
+.theme-setting-field select,
+.character-search input,
+button,
+.header-link,
+.theme-toggle,
+.dashboard-body .dashboard-nav-link,
+.dashboard-body .meeting-home-secondary,
+.dashboard-body .side-panel-button,
+.meeting-secondary,
+.meeting-copy-invite,
+.meeting-control-settings,
+.meeting-participant-item,
+.meeting-invite-card button,
+.meeting-guest-lobby button,
+.meeting-device-toggle,
+.meeting-setup-preview-actions button,
+.guest-meeting-cancel,
+.radio-option,
+.dashboard-body .meeting-action-card form .meeting-admission-option,
+.meeting-setup-preview {
+  border-color: var(--ios-glass-line);
+  background-color: var(--ui-glass-control);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.18), 0 8px 22px rgba(20, 35, 52, 0.08);
+  backdrop-filter: blur(var(--ui-glass-blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(150%);
+}
+
+html[data-theme="dark"] .dashboard-body .meeting-home-panel {
+  background:
+    radial-gradient(ellipse at 82% 8%, rgba(196, 214, 233, 0.12), transparent 38%),
+    linear-gradient(125deg, rgba(47, 49, 51, 0.68), rgba(25, 27, 29, 0.48));
+}
+
+.submit-button,
+.home-signup-link,
+.meeting-primary,
+.dashboard-body .meeting-action-button,
+.dashboard-body .dashboard-create-button,
+.meeting-setup-footer .meeting-action-button,
+.guest-meeting-card .guest-join-button {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: linear-gradient(135deg, rgba(74, 143, 224, 0.82), rgba(54, 116, 198, 0.76) 58%, rgba(83, 111, 200, 0.82));
+  box-shadow: 0 10px 28px rgba(43, 91, 150, 0.22), inset 0 1px rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(var(--ui-glass-blur)) saturate(155%);
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(155%);
+}
+
+html[data-theme="dark"] .submit-button,
+html[data-theme="dark"] .home-signup-link,
+html[data-theme="dark"] .meeting-primary,
+html[data-theme="dark"] .dashboard-body .meeting-action-button,
+html[data-theme="dark"] .dashboard-body .dashboard-create-button,
+html[data-theme="dark"] .meeting-setup-footer .meeting-action-button,
+html[data-theme="dark"] .guest-meeting-card .guest-join-button {
+  border-color: rgba(225, 238, 251, 0.34);
+  background: linear-gradient(135deg, rgba(76, 136, 198, 0.72), rgba(52, 94, 151, 0.68) 58%, rgba(86, 101, 171, 0.72));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28), inset 0 1px rgba(255, 255, 255, 0.24);
+}
+
+html[data-theme="dark"] .home-header,
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .register-header,
+html[data-theme="dark"] .meeting-setup-header,
+html[data-theme="dark"] .meeting-room-header,
+html[data-theme="dark"] .dashboard-body .dashboard-sidebar,
+html[data-theme="dark"] .login-card,
+html[data-theme="dark"] .register-intro,
+html[data-theme="dark"] .register-card,
+html[data-theme="dark"] .register-meeting-art,
+html[data-theme="dark"] .guest-meeting-card,
+html[data-theme="dark"] .account-security-card,
+html[data-theme="dark"] .meeting-preview,
+html[data-theme="dark"] .meeting-setup-preview-panel,
+html[data-theme="dark"] .meeting-setup-settings,
+html[data-theme="dark"] .meeting-stage-panel,
+html[data-theme="dark"] .meeting-participants-panel,
+html[data-theme="dark"] .meeting-invite-card,
+html[data-theme="dark"] .meeting-guest-lobby,
+html[data-theme="dark"] .meeting-video-empty,
+html[data-theme="dark"] .meeting-control-bar,
+html[data-theme="dark"] .meeting-toolbar,
+html[data-theme="dark"] .meeting-controls,
+html[data-theme="dark"] .dashboard-body .dashboard-header,
+html[data-theme="dark"] .dashboard-body .meeting-home-panel,
+html[data-theme="dark"] .dashboard-body .overview-card,
+html[data-theme="dark"] .dashboard-body .dashboard-library,
+html[data-theme="dark"] .dashboard-body .dashboard-side-panel,
+html[data-theme="dark"] .dashboard-body .dashboard-analytics-panel,
+html[data-theme="dark"] .dashboard-body .dashboard-profile-panel,
+html[data-theme="dark"] .dashboard-body .meeting-settings-card,
+html[data-theme="dark"] .dashboard-body .meeting-action-card,
+html[data-theme="dark"] .dashboard-body .daily-activity-card,
+html[data-theme="dark"] .dashboard-body .meeting-history-card,
+html[data-theme="dark"] .dashboard-body .profile-completion-card,
+html[data-theme="dark"] .dashboard-body .profile-edit-form,
+html[data-theme="dark"] .dashboard-body .profile-identity,
+html[data-theme="dark"] .dashboard-body .dashboard-sidebar-note,
+html[data-theme="dark"] .dashboard-body .character-card,
+html[data-theme="dark"] .dashboard-body .character-empty,
+html[data-theme="dark"] .dashboard-body .analytics-period,
+html[data-theme="dark"] .dashboard-body .viral-character-card,
+html[data-theme="dark"] .dashboard-body .chat-statistics-panel,
+html[data-theme="dark"] .profile-avatar-menu,
+html[data-theme="dark"] .meeting-setup-preview,
+html[data-theme="dark"] .radio-option,
+html[data-theme="dark"] .dashboard-body .meeting-action-card form .meeting-admission-option {
+  border-color: var(--ui-glass-border);
+  background-color: var(--ui-glass-surface);
+  box-shadow: var(--ui-glass-shadow);
+  backdrop-filter: blur(var(--ui-glass-blur)) saturate(155%);
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(155%);
+}
+
+html[data-theme="dark"] .home-header,
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .register-header,
+html[data-theme="dark"] .meeting-setup-header,
+html[data-theme="dark"] .meeting-room-header,
+html[data-theme="dark"] .dashboard-body .dashboard-sidebar {
+  background-color: var(--ui-glass-surface-strong);
+}
+
+html[data-theme="dark"] .dashboard-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="dark"] .dashboard-body textarea,
+html[data-theme="dark"] .dashboard-body select,
+html[data-theme="dark"] .login-form input,
+html[data-theme="dark"] .login-form select,
+html[data-theme="dark"] .register-form .register-field input,
+html[data-theme="dark"] .register-form select,
+html[data-theme="dark"] .guest-meeting-card input,
+html[data-theme="dark"] .profile-completion-form input,
+html[data-theme="dark"] .profile-completion-form select,
+html[data-theme="dark"] .meeting-device-field select,
+html[data-theme="dark"] .meeting-noise-mode select,
+html[data-theme="dark"] .theme-setting-field select,
+html[data-theme="dark"] .character-search input,
+html[data-theme="dark"] button,
+html[data-theme="dark"] .header-link,
+html[data-theme="dark"] .theme-toggle,
+html[data-theme="dark"] .dashboard-body .dashboard-nav-link,
+html[data-theme="dark"] .dashboard-body .meeting-home-secondary,
+html[data-theme="dark"] .dashboard-body .side-panel-button,
+html[data-theme="dark"] .meeting-secondary,
+html[data-theme="dark"] .meeting-copy-invite,
+html[data-theme="dark"] .meeting-control-settings,
+html[data-theme="dark"] .meeting-participant-item,
+html[data-theme="dark"] .meeting-invite-card button,
+html[data-theme="dark"] .meeting-guest-lobby button,
+html[data-theme="dark"] .meeting-device-toggle,
+html[data-theme="dark"] .meeting-setup-preview-actions button,
+html[data-theme="dark"] .guest-meeting-cancel,
+html[data-theme="dark"] .radio-option,
+html[data-theme="dark"] .dashboard-body .meeting-action-card form .meeting-admission-option,
+html[data-theme="dark"] .meeting-setup-preview {
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: var(--ui-glass-control);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1), 0 8px 22px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(var(--ui-glass-blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(150%);
+}
+
+html[data-theme="dark"] select:disabled,
+html[data-theme="dark"] .register-form .register-field select:disabled {
+  border-color: rgba(255, 255, 255, 0.13);
+  background-color: rgba(36, 36, 37, 0.34);
+  color: rgba(237, 242, 248, 0.68);
+  opacity: 1;
+}
+
+html[data-theme="light"] {
+  --ui-glass-surface: rgba(255, 255, 255, 0.36);
+  --ui-glass-surface-strong: rgba(255, 255, 255, 0.5);
+  --ui-glass-control: rgba(255, 255, 255, 0.3);
+  --ui-glass-border: rgba(255, 255, 255, 0.76);
+  --ui-glass-shadow: 0 22px 58px rgba(48, 96, 142, 0.12), inset 0 1px rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme="light"] body,
+html[data-theme="light"] .dashboard-body {
+  background:
+    linear-gradient(145deg, #f3f4f6, #edf1f5 58%, #f5f6f7);
+  background-attachment: fixed;
+}
+
+html[data-theme="light"] body::before {
+  background:
+    radial-gradient(ellipse at 9% 46%, rgba(35, 156, 255, 0.62), transparent 22%),
+    radial-gradient(ellipse at 68% 12%, rgba(73, 176, 255, 0.48), transparent 20%),
+    radial-gradient(ellipse at 91% 78%, rgba(31, 148, 255, 0.58), transparent 24%),
+    radial-gradient(ellipse at 42% 83%, rgba(119, 195, 255, 0.3), transparent 26%);
+  filter: blur(42px);
+  opacity: 0.78;
+}
+
+html[data-theme="light"] .home-header,
+html[data-theme="light"] .site-header,
+html[data-theme="light"] .register-header,
+html[data-theme="light"] .meeting-setup-header,
+html[data-theme="light"] .meeting-room-header,
+html[data-theme="light"] .dashboard-body .dashboard-sidebar {
+  background-color: var(--ui-glass-surface-strong);
+}
+
+html[data-theme="light"] .dashboard-body .meeting-home-panel {
+  background:
+    radial-gradient(ellipse at 82% 10%, rgba(70, 166, 244, 0.22), transparent 38%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.38), rgba(225, 239, 251, 0.3));
+}
+
+html[data-theme="light"] .register-form .register-field input,
+html[data-theme="light"] .login-form input,
+html[data-theme="light"] .guest-meeting-card input,
+html[data-theme="light"] .profile-completion-form input,
+html[data-theme="light"] .dashboard-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="light"] .dashboard-body textarea,
+html[data-theme="light"] .character-search input {
+  border-color: rgba(255, 255, 255, 0.76);
+  background-color: var(--ui-glass-control);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.58), 0 8px 22px rgba(34, 79, 120, 0.06);
+  backdrop-filter: blur(var(--ui-glass-blur)) saturate(155%);
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(155%);
+}
+
+html[data-theme="light"] select,
+html[data-theme="light"] .login-form select,
+html[data-theme="light"] .register-form .register-field select,
+html[data-theme="light"] .profile-completion-form select,
+html[data-theme="light"] .dashboard-body select,
+html[data-theme="light"] .meeting-device-field select,
+html[data-theme="light"] .meeting-noise-mode select,
+html[data-theme="light"] .theme-setting-field select {
+  border-color: rgba(255, 255, 255, 0.82);
+  background-color: rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.74), 0 8px 22px rgba(34, 79, 120, 0.07);
+  color: #23384d;
+  color-scheme: light;
+  backdrop-filter: blur(var(--ui-glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(160%);
+}
+
+html[data-theme="light"] select:disabled {
+  border-color: rgba(255, 255, 255, 0.62);
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #728196;
+}
+
+@supports (appearance: base-select) {
+  html[data-theme="light"] select::picker(select) {
+    border-color: rgba(255, 255, 255, 0.78);
+    background: rgba(245, 249, 253, 0.78);
+    box-shadow: 0 20px 52px rgba(45, 93, 138, 0.18), inset 0 1px rgba(255, 255, 255, 0.8);
+    color: #23384d;
+    backdrop-filter: blur(25px) saturate(165%);
+    -webkit-backdrop-filter: blur(25px) saturate(165%);
+  }
 }
