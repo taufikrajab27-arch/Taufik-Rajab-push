@@ -9283,18 +9283,19 @@ html[data-theme="dark"] .meeting-control-bar button.meeting-start-media.is-start
   color: #b7e5cd;
 }
 
-html[data-theme="light"] .guest-meeting-card input {
-  color: #172b43;
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card input {
+  color: #172b43 !important;
+  -webkit-text-fill-color: #172b43 !important;
   caret-color: #245a96;
 }
 
-html[data-theme="light"] .guest-meeting-card input::placeholder {
-  color: #526273;
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card input::placeholder {
+  color: #526273 !important;
   opacity: 1;
 }
 
-html[data-theme="light"] .guest-meeting-card .guest-join-button,
-html[data-theme="light"] .guest-meeting-card .guest-join-button:hover {
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card .guest-join-button,
+html[data-theme="light"] body.guest-meeting-body .guest-meeting-card .guest-join-button:hover {
   background: linear-gradient(110deg, #245a96 0%, #315da0 52%, #414d99 100%);
   color: #fff;
 }
