@@ -123,11 +123,11 @@ $escape = static fn (string $value): string => htmlspecialchars(
       <div class="meeting-setup-preview-actions">
         <button type="button" class="meeting-action-button" data-start-preview>Tes perangkat</button>
         <button type="button" class="meeting-device-toggle" data-toggle-preview-mic aria-pressed="<?= (int) $defaultMicMuted === 1 ? "false" : "true" ?>">
-          <img data-preview-mic-icon src="<?= (int) $defaultMicMuted === 1 ? "mic-off.png" : "mic-on.png" ?>" alt="">
+          <img data-preview-mic-icon src="<?= (int) $defaultMicMuted === 1 ? "mic-off.png?v=transparent-1" : "mic-on.png?v=transparent-1" ?>" alt="">
           <span>Mikrofon <?= (int) $defaultMicMuted === 1 ? "mati" : "aktif" ?></span>
         </button>
         <button type="button" class="meeting-device-toggle" data-toggle-preview-camera aria-pressed="<?= (int) $defaultCamera === 1 ? "true" : "false" ?>">
-          <img data-preview-camera-icon src="<?= (int) $defaultCamera === 1 ? "camera-on.png" : "camera-off.png" ?>" alt="">
+          <img data-preview-camera-icon src="<?= (int) $defaultCamera === 1 ? "camera-on.png?v=transparent-1" : "camera-off.png?v=transparent-1" ?>" alt="">
           <span>Kamera <?= (int) $defaultCamera === 1 ? "aktif" : "mati" ?></span>
         </button>
       </div>

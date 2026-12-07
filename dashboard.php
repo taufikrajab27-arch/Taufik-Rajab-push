@@ -341,6 +341,10 @@ $renderMeetingHistory = static function (array $meetingRows): string {
         <strong><?= htmlspecialchars($displayName, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></strong>
         <span><?= htmlspecialchars($userEmail, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></span>
       </div>
+      <form class="dashboard-logout-form" action="logout.php" method="post">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION["csrf_token"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>">
+        <button class="dashboard-logout-button" type="submit"><span aria-hidden="true">↪</span> Keluar akun</button>
+      </form>
     </div>
   </aside>
 

@@ -64,10 +64,10 @@ if (setup) {
   }
 
   function updateToggleButtons() {
-    micToggle.querySelector("img").src = micMuted ? "mic-off.png" : "mic-on.png";
+    micToggle.querySelector("img").src = micMuted ? "mic-off.png?v=transparent-1" : "mic-on.png?v=transparent-1";
     micToggle.querySelector("span").textContent = micMuted ? "Mikrofon mati" : "Mikrofon aktif";
     micToggle.setAttribute("aria-pressed", String(!micMuted));
-    cameraToggle.querySelector("img").src = cameraEnabled ? "camera-on.png" : "camera-off.png";
+    cameraToggle.querySelector("img").src = cameraEnabled ? "camera-on.png?v=transparent-1" : "camera-off.png?v=transparent-1";
     cameraToggle.querySelector("span").textContent = cameraEnabled ? "Kamera aktif" : "Kamera mati";
     cameraToggle.setAttribute("aria-pressed", String(cameraEnabled));
     for (const track of stream?.getAudioTracks() ?? []) {

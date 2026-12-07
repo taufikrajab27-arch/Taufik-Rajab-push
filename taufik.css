@@ -5512,7 +5512,7 @@ a {
   flex: 0 0 22px;
 }
 
-.meeting-control-bar .meeting-start-media {
+.meeting-control-bar button.meeting-start-media {
   border-color: #326fb2;
   background: #326fb2;
   color: #fff;
@@ -9081,4 +9081,201 @@ html[data-theme="light"] select:disabled {
     backdrop-filter: blur(25px) saturate(165%);
     -webkit-backdrop-filter: blur(25px) saturate(165%);
   }
+}
+
+.meeting-control-bar {
+  border-color: rgba(255, 255, 255, 0.34);
+  background-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(25px) saturate(155%);
+  -webkit-backdrop-filter: blur(25px) saturate(155%);
+}
+
+.meeting-control-bar button:not(.meeting-start-media):not(.meeting-leave-control),
+.meeting-control-settings,
+.meeting-setup-preview-actions .meeting-device-toggle,
+.meeting-control-bar .meeting-noise-mode {
+  border-color: rgba(255, 255, 255, 0.38);
+  background-color: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.38), 0 6px 18px rgba(43, 87, 128, 0.08);
+  backdrop-filter: blur(25px) saturate(155%);
+  -webkit-backdrop-filter: blur(25px) saturate(155%);
+}
+
+.meeting-control-bar button:not(.meeting-start-media):not(.meeting-leave-control):hover:not(:disabled),
+.meeting-control-settings:hover,
+.meeting-setup-preview-actions .meeting-device-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.34);
+}
+
+.meeting-control-bar [data-toggle-mic][aria-pressed="true"],
+.meeting-control-bar [data-toggle-camera][aria-pressed="true"],
+.meeting-control-bar [data-toggle-screen-share][aria-pressed="true"],
+.meeting-control-bar [data-toggle-drawing][aria-pressed="true"],
+.meeting-setup-preview-actions .meeting-device-toggle[aria-pressed="true"] {
+  border-color: rgba(92, 161, 219, 0.42);
+  background-color: rgba(113, 183, 238, 0.2);
+}
+
+.meeting-control-bar .meeting-noise-mode select {
+  background-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-theme="dark"] .meeting-control-bar {
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 255, 255, 0.045);
+}
+
+html[data-theme="dark"] .meeting-control-bar button:not(.meeting-start-media):not(.meeting-leave-control),
+html[data-theme="dark"] .meeting-control-settings,
+html[data-theme="dark"] .meeting-setup-preview-actions .meeting-device-toggle,
+html[data-theme="dark"] .meeting-control-bar .meeting-noise-mode {
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.11), 0 8px 20px rgba(0, 0, 0, 0.16);
+  color: #edf2f8;
+}
+
+html[data-theme="dark"] .meeting-control-bar button:not(.meeting-start-media):not(.meeting-leave-control):hover:not(:disabled),
+html[data-theme="dark"] .meeting-control-settings:hover,
+html[data-theme="dark"] .meeting-setup-preview-actions .meeting-device-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="dark"] .meeting-control-bar [data-toggle-mic][aria-pressed="true"],
+html[data-theme="dark"] .meeting-control-bar [data-toggle-camera][aria-pressed="true"],
+html[data-theme="dark"] .meeting-control-bar [data-toggle-screen-share][aria-pressed="true"],
+html[data-theme="dark"] .meeting-control-bar [data-toggle-drawing][aria-pressed="true"],
+html[data-theme="dark"] .meeting-setup-preview-actions .meeting-device-toggle[aria-pressed="true"] {
+  border-color: rgba(142, 194, 242, 0.34);
+  background-color: rgba(107, 163, 216, 0.18);
+}
+
+.meeting-control-bar button.meeting-start-media {
+  border-color: rgba(50, 111, 178, 0.8);
+  background-color: rgba(50, 111, 178, 0.82);
+  background-image: linear-gradient(135deg, rgba(69, 139, 210, 0.82), rgba(50, 111, 178, 0.78));
+  color: #fff;
+}
+
+.meeting-control-bar button.meeting-start-media:hover:not(:disabled) {
+  background-color: rgba(35, 78, 120, 0.9);
+  background-image: linear-gradient(135deg, rgba(52, 110, 169, 0.9), rgba(35, 78, 120, 0.86));
+}
+
+.meeting-control-bar button.meeting-start-media.is-started {
+  border-color: rgba(62, 151, 111, 0.58);
+  background-color: rgba(80, 175, 130, 0.24);
+  background-image: none;
+  color: #236548;
+}
+
+.meeting-control-bar button.meeting-leave-control {
+  border-color: rgba(220, 53, 69, 0.88);
+  background-color: rgba(220, 53, 69, 0.94);
+  background-image: linear-gradient(135deg, rgba(232, 72, 87, 0.96), rgba(194, 35, 51, 0.94));
+  color: #fff;
+}
+
+.meeting-control-bar button.meeting-leave-control:hover {
+  border-color: #b42333;
+  background-color: #c82333;
+  background-image: linear-gradient(135deg, #d63345, #b42333);
+}
+
+.meeting-control-bar .meeting-noise-mode {
+  min-height: 42px;
+  gap: 9px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.meeting-control-bar .meeting-noise-mode select {
+  box-sizing: border-box;
+  width: 120px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 28px 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.24);
+  color: #23384d;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.dashboard-account .dashboard-logout-form {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
+
+.dashboard-sidebar .dashboard-logout-button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid rgba(220, 53, 69, 0.3);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e34b5b, #c82333);
+  box-shadow: 0 6px 16px rgba(191, 43, 58, 0.18), inset 0 1px rgba(255, 255, 255, 0.24);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: filter 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.dashboard-sidebar .dashboard-logout-button:hover {
+  background: linear-gradient(135deg, #d63345, #b42333);
+  box-shadow: 0 8px 20px rgba(191, 43, 58, 0.26), inset 0 1px rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+.dashboard-sidebar .dashboard-logout-button:focus-visible {
+  outline: 3px solid rgba(220, 53, 69, 0.38);
+  outline-offset: 3px;
+}
+
+html[data-theme="dark"] .meeting-control-bar .meeting-noise-mode select {
+  border-color: rgba(255, 255, 255, 0.22);
+  background-color: rgba(11, 20, 30, 0.24);
+  color: #edf2f8;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .meeting-control-bar button.meeting-leave-control {
+  border-color: rgba(255, 126, 139, 0.58);
+  background-color: rgba(190, 39, 55, 0.94);
+  background-image: linear-gradient(135deg, rgba(218, 66, 81, 0.96), rgba(157, 28, 43, 0.94));
+  color: #fff;
+}
+
+html[data-theme="dark"] .dashboard-sidebar .dashboard-logout-button {
+  border-color: rgba(255, 126, 139, 0.4);
+  background: linear-gradient(135deg, #c83d4d, #a92131);
+  color: #fff;
+}
+
+html[data-theme="dark"] .dashboard-sidebar .dashboard-logout-button:hover {
+  background: linear-gradient(135deg, #d94b5b, #b72738);
+}
+
+html[data-theme="dark"] .meeting-control-bar button.meeting-start-media {
+  border-color: rgba(134, 184, 232, 0.48);
+  background-color: rgba(66, 122, 180, 0.72);
+  background-image: linear-gradient(135deg, rgba(86, 145, 204, 0.76), rgba(54, 100, 151, 0.72));
+  color: #f5f9ff;
+}
+
+html[data-theme="dark"] .meeting-control-bar button.meeting-start-media.is-started {
+  border-color: rgba(113, 197, 155, 0.38);
+  background-color: rgba(67, 144, 107, 0.2);
+  background-image: none;
+  color: #b7e5cd;
 }

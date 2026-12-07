@@ -121,13 +121,13 @@ if (room) {
   function updateMediaButtons() {
     screenShareButton.disabled = !localStream;
     micButton.setAttribute("aria-pressed", String(!micMuted));
-    micButton.querySelector("[data-mic-icon]").src = micMuted ? "mic-off.png" : "mic-on.png";
+    micButton.querySelector("[data-mic-icon]").src = micMuted ? "mic-off.png?v=transparent-1" : "mic-on.png?v=transparent-1";
     micButton.querySelector("span").textContent = micMuted ? "Aktifkan mic" : "Bisukan mic";
     cameraButton.setAttribute("aria-pressed", String(cameraEnabled));
-    cameraButton.querySelector("[data-camera-icon]").src = cameraEnabled ? "camera-on.png" : "camera-off.png";
+    cameraButton.querySelector("[data-camera-icon]").src = cameraEnabled ? "camera-on.png?v=transparent-1" : "camera-off.png?v=transparent-1";
     cameraButton.querySelector("span").textContent = cameraEnabled ? "Matikan kamera" : "Nyalakan kamera";
     noiseModeSelect.value = noiseMode;
-    localMicState.src = micMuted ? "mic-off.png" : "mic-on.png";
+    localMicState.src = micMuted ? "mic-off.png?v=transparent-1" : "mic-on.png?v=transparent-1";
     localMicState.hidden = false;
     localMicState.setAttribute("aria-label", micMuted ? "Mikrofon dibisukan" : "Mikrofon aktif");
     screenShareButton.setAttribute("aria-pressed", String(Boolean(screenStream)));
