@@ -48,7 +48,7 @@ $escape = static fn (string $value): string => htmlspecialchars(
       <p class="guest-meeting-intro">Masukkan nama tampilan. Akun tidak diperlukan untuk bergabung.</p>
       <form data-guest-join-form>
         <label for="guest-display-name">Nama tampilan</label>
-        <input id="guest-display-name" name="display_name" type="text" minlength="2" maxlength="60" autocomplete="name" required>
+        <input id="guest-display-name" name="display_name" type="text" minlength="2" maxlength="60" autocomplete="name" spellcheck="false" required>
         <button class="meeting-action-button guest-join-button" type="submit">
           <span class="guest-join-button-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
