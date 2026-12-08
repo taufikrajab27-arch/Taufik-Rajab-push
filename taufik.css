@@ -9373,3 +9373,41 @@ html[data-theme="dark"] body.guest-meeting-body .guest-meeting-card .guest-meeti
   background-color: #172638 !important;
   color: #f2f7ff !important;
 }
+
+html[data-theme="light"] .dashboard-body .meeting-home-kicker {
+  color: #35536f;
+}
+
+html[data-theme="light"] .dashboard-body .meeting-home-kicker > span {
+  color: #18734d;
+}
+
+html[data-theme="light"] .dashboard-body .meeting-home-copy h2 {
+  color: #172b43;
+}
+
+html[data-theme="light"] .dashboard-body .meeting-home-copy > p {
+  color: #40556b;
+}
+
+html[data-theme="light"] .dashboard-body .meeting-home-primary {
+  border-color: #d7e1eb;
+  background: rgba(255, 255, 255, 0.88);
+  color: #17324e;
+}
+
+html[data-theme="light"] .dashboard-body .meeting-home-primary:hover {
+  border-color: #b7c9da;
+  background: #fff;
+}
+
+html[data-theme="light"] .dashboard-body .meeting-home-secondary {
+  border-color: rgba(67, 96, 125, 0.28);
+  background: rgba(255, 255, 255, 0.62);
+  color: #17324e;
+}
+
+html[data-theme="light"] .dashboard-body .meeting-home-secondary:hover {
+  border-color: rgba(49, 82, 115, 0.48);
+  background: rgba(255, 255, 255, 0.86);
+}
