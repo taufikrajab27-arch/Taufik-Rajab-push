@@ -20,6 +20,7 @@ function oauthShowMessage(string $message, bool $isError = true): never
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#344a5f">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=1">
   <title>Login sosial | EduStream</title>
   <script src="theme.js?v=1"></script>
   <link rel="stylesheet" href="taufik.css?v=theme-9">

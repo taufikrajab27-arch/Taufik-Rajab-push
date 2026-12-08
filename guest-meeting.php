@@ -31,6 +31,7 @@ $escape = static fn (string $value): string => htmlspecialchars(
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#172b43">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=1">
   <meta name="csrf-token" content="<?= $escape((string) $_SESSION["csrf_token"]) ?>">
   <title>Gabung meeting | EduStream</title>
   <link rel="stylesheet" href="taufik.css?v=<?= (int) filemtime(__DIR__ . "/taufik.css") ?>">

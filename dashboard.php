@@ -294,6 +294,7 @@ $renderMeetingHistory = static function (array $meetingRows): string {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#eaf1f7">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=1">
   <meta name="csrf-token" content="<?= htmlspecialchars((string) $_SESSION["csrf_token"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>">
   <title><?= htmlspecialchars($pageTitles[$activePage], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?> | EduStream</title>
   <script src="theme.js?v=1"></script>
